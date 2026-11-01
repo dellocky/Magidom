@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Blood Pact"
+description = "Sheds a quarter of the handler's own vitality to send every leashed imp into a frenzy."
+lore = "The leash is a bargain, not a kindness."
+animation = &"empower"
+damage_type = &"BAM"
+damage = 0.0
+range_units = 0.0
+mana_cost = 0.0
+cooldown = 12.0
+duration = 0.0
+release_time = 0.0
+self_cast = true
+glyph = "buff"
+radius_units = 0.0
+health_cost_fraction = 0.25
+move_speed_bonus_fraction = 0.25
+attack_speed_bonus_fraction = 0.25
+buff_duration = 10.0

@@ -11,7 +11,7 @@ extends CanvasLayer
 ## [Bolt][Melter][empty][empty] + Stop, health, mana, cast bar.  Items and the
 ## minimap are independent components.
 
-signal spawn_requested(team: int)
+signal spawn_requested(team: int, unit_index: int)
 signal melter_requested()
 signal bolt_requested()
 signal stop_requested()
@@ -41,7 +41,7 @@ const GLYPH_BOLT := Color(1.0, 0.92, 0.45)
 const GLYPH_MELTER := Color(0.78, 0.55, 1.0)
 const GLYPH_MANA := Color(0.55, 0.78, 1.0)
 
-const STATE_NAMES := ["Idle", "Moving", "Chasing", "Lightning Bolt", "Base Melter", "Dead"]
+const STATE_NAMES := ["Idle", "Moving", "Chasing", "Attacking", "Channeling", "Dead"]
 const STATE_BOLT := 3
 const STATE_CHANNEL := 4
 const MARGIN := 8.0
@@ -76,8 +76,12 @@ var _global_mana_label: Label
 var _money_label: Label
 var _tooltip: PanelContainer
 var _deny_player: AudioStreamPlayer
-var _ally_spawn_btn: Button
-var _ally_spawn_name: Label
+var _ally_spawn_list: VBoxContainer
+var _ally_spawn_buttons: Array[Button] = []
+var _ally_spawn_rects: Array[TextureRect] = []
+var _spawn_buttons: Array[Button] = []
+var _ally_faction: Resource = null
+var _ally_roster_size: int = -1
 
 var _portrait_vp: SubViewport
 var _portrait_rects: Array[TextureRect] = []
@@ -393,12 +397,25 @@ func _build_spawn_panel(team: int) -> void:
 		_left_panel = panel
 	else:
 		_right_panel = panel
+	var list := VBoxContainer.new()
+	list.name = "SpawnList"
+	list.add_theme_constant_override("separation", 4)
+	panel.add_child(list)
+	if team == 0:
+		# Team 0 buttons follow the selected faction's roster; rebuilt on change.
+		_ally_spawn_list = list
+	else:
+		list.add_child(_make_spawn_button(team, 0, col, "Hawk Rider"))
+
+
+## One spawn button: portrait, unit name and team tag. team 1 has a fixed
+## roster (Hawk Riders); team 0's index addresses the faction's unit roster.
+func _make_spawn_button(team: int, index: int, col: Color, unit_name: String) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(88, 104)
-	btn.tooltip_text = "Spawn %s Hawk Rider" % ("enemy" if team == 1 else "friendly")
+	btn.tooltip_text = "Spawn %s %s" % ["enemy" if team == 1 else "friendly", unit_name]
 	_style_button(btn, col)
-	btn.pressed.connect(func() -> void: spawn_requested.emit(team))
-	panel.add_child(btn)
+	btn.pressed.connect(func() -> void: spawn_requested.emit(team, index))
 
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -407,6 +424,7 @@ func _build_spawn_panel(team: int) -> void:
 	btn.add_child(v)
 
 	var tr := TextureRect.new()
+	tr.name = "Portrait"
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.custom_minimum_size = Vector2(76, 76)
@@ -414,8 +432,10 @@ func _build_spawn_panel(team: int) -> void:
 	tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(tr)
 	_portrait_rects.append(tr)
+	if _portrait_vp != null:
+		tr.texture = _portrait_vp.get_texture()
 
-	var name_l := _label("Hawk Rider", 11, TEXT)
+	var name_l := _label(unit_name, 11, TEXT)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(name_l)
 	var team_l := _label("+ Enemy" if team == 1 else "+ Friendly", 11, col)
@@ -423,9 +443,64 @@ func _build_spawn_panel(team: int) -> void:
 	v.add_child(team_l)
 	_portrait_labels.append(team_l)
 
-	if team == 0:
-		_ally_spawn_btn = btn
-		_ally_spawn_name = name_l
+	_spawn_buttons.append(btn)
+	return btn
+
+
+## Rebuild the team-0 spawn buttons from the selected faction's unit roster.
+func _rebuild_ally_spawn_buttons() -> void:
+	if _ally_spawn_list == null:
+		return
+	for btn in _ally_spawn_buttons:
+		if is_instance_valid(btn):
+			_spawn_buttons.erase(btn)
+			_ally_spawn_list.remove_child(btn)
+			btn.queue_free()
+	_ally_spawn_buttons.clear()
+	for tr in _ally_spawn_rects:
+		_portrait_rects.erase(tr)
+	_ally_spawn_rects.clear()
+	var roster: Array = []
+	var gs := _state_node()
+	_ally_faction = gs.faction if gs != null else null
+	if _ally_faction != null:
+		var found: Array = _ally_faction.get("units")
+		if found != null:
+			roster = found
+	_ally_roster_size = roster.size()
+	if roster.is_empty():
+		var btn := _make_spawn_button(0, 0, FRIENDLY, "No allied unit")
+		btn.name = "AllySpawn"
+		btn.disabled = true
+		btn.tooltip_text = "No allied unit for the selected faction"
+		_ally_spawn_list.add_child(btn)
+		_ally_spawn_buttons.append(btn)
+		_ally_spawn_rects.append(_spawn_portrait(btn))
+		_apply_layout()
+		return
+	for i in roster.size():
+		var entry: Resource = roster[i]
+		var n := str(entry.get("display_name")) if entry != null else ""
+		if n == "":
+			n = "Allied unit"
+		var btn := _make_spawn_button(0, i, FRIENDLY, n)
+		btn.name = "AllySpawn%d" % i
+		_ally_spawn_list.add_child(btn)
+		_ally_spawn_buttons.append(btn)
+		_ally_spawn_rects.append(_spawn_portrait(btn))
+	_apply_layout()
+
+
+func _spawn_portrait(btn: Button) -> TextureRect:
+	return btn.find_child("Portrait", true, false) as TextureRect
+
+
+func _ally_roster_size_now() -> int:
+	var gs := _state_node()
+	if gs == null or gs.faction == null:
+		return 0
+	var roster: Array = gs.faction.get("units")
+	return 0 if roster == null else roster.size()
 
 
 func _meter(color: Color) -> Array:
@@ -560,7 +635,7 @@ func _build_hero() -> void:
 	_stop_btn.clip_text = true
 	_stop_btn.custom_minimum_size = Vector2(46, 48)
 	_stop_btn.add_theme_font_size_override("font_size", 11)
-	_stop_btn.tooltip_text = "Stop movement and Base Melter (S)"
+	_stop_btn.tooltip_text = "Stop movement and abilities (S)"
 	_style_button(_stop_btn, ENEMY)
 	_stop_btn.pressed.connect(_on_stop_pressed)
 	_slot_row.add_child(_stop_btn)
@@ -689,8 +764,8 @@ func _apply_layout() -> void:
 	for tr in _portrait_rects:
 		tr.custom_minimum_size = Vector2(spawn_portrait, spawn_portrait)
 	(_bottom.find_child("PortraitFrame", true, false).get_child(0) as Control).custom_minimum_size = Vector2(portrait, portrait)
-	for b in [_left_panel, _right_panel]:
-		(b.get_child(0) as Control).custom_minimum_size = Vector2(80 if _tier < 2 else 88, spawn_portrait + 28)
+	for b in _spawn_buttons:
+		(b as Control).custom_minimum_size = Vector2(80 if _tier < 2 else 88, spawn_portrait + 28)
 	for b in [_bolt_btn, _melter_btn] + _empty_slots:
 		(b as Control).custom_minimum_size = Vector2(slot, slot)
 	if _global_btn is Control:
@@ -796,17 +871,30 @@ func _stats_popup_text() -> String:
 		lines.append("Bolt: not installed")
 	var melter = lead.get("melter")
 	if melter != null:
-		var r0 := float(melter.get("radius_units"))
-		var r1 := r0
-		if melter.has_method("radius_at"):
-			r1 = float(melter.call("radius_at", float(melter.get("duration"))))
-		if lead.has_method("effective_melter_radius_units"):
-			r0 = float(lead.call("effective_melter_radius_units", 0.0))
-			r1 = float(lead.call("effective_melter_radius_units", float(melter.get("duration"))))
-		lines.append("Melter: range %s, mana %s, cooldown %ss, radius %s -> %s" % [
-			_num(melter.get("range_units")), _num(melter.get("mana_cost")), _num(melter.get("cooldown")), _num(r0), _num(r1)])
+		var label := str(melter.get("display_name"))
+		if bool(melter.get("channel")):
+			var r0 := float(melter.get("radius_units"))
+			var r1 := r0
+			if melter.has_method("radius_at"):
+				r1 = float(melter.call("radius_at", float(melter.get("duration"))))
+			if lead.has_method("effective_melter_radius_units"):
+				r0 = float(lead.call("effective_melter_radius_units", 0.0))
+				r1 = float(lead.call("effective_melter_radius_units", float(melter.get("duration"))))
+			lines.append("%s: range %s, mana %s, cooldown %ss, radius %s -> %s" % [
+				label, _num(melter.get("range_units")), _num(melter.get("mana_cost")),
+				_num(melter.get("cooldown")), _num(r0), _num(r1)])
+		elif bool(melter.get("self_cast")):
+			var line := "%s: mana %s, cooldown %ss" % [
+				label, _num(melter.get("mana_cost")), _num(melter.get("cooldown"))]
+			if float(melter.get("radius_units")) > 0.0:
+				line += ", blast radius %s" % _num(melter.get("radius_units"))
+			lines.append(line)
+		else:
+			lines.append("%s: range %s, mana %s, cooldown %ss" % [
+				label, _num(melter.get("range_units")), _num(melter.get("mana_cost")),
+				_num(melter.get("cooldown"))])
 	else:
-		lines.append("Melter: not installed")
+		lines.append("Ability: not installed")
 	return "\n".join(lines)
 
 
@@ -1066,7 +1154,7 @@ func _refresh() -> void:
 		if spell != null:
 			dur = float(spell.get("duration"))
 		var el := float(cast_unit.get("cast_elapsed"))
-		var nm := str(spell.get("display_name")) if spell != null else ("Lightning Bolt" if s2 == STATE_BOLT else "Base Melter")
+		var nm := str(spell.get("display_name")) if spell != null else _state_name(cast_unit)
 		_cast_bar.max_value = maxf(dur, 0.01)
 		_cast_bar.value = clampf(el, 0.0, maxf(dur, 0.01))
 		_cast_label.text = "%s  %.1f / %.1fs" % [nm, minf(el, dur), dur]
@@ -1074,9 +1162,13 @@ func _refresh() -> void:
 		_cast_bar.value = 0.0
 		var hint := ""
 		if _targeting == "melter":
-			hint = "Click ground to place Base Melter (Esc cancels)"
+			var melter = lead.get("melter")
+			var name := str(melter.get("display_name")) if melter != null else "ability"
+			hint = "Click ground to cast %s (Esc cancels)" % name
 		elif _targeting == "attack":
 			hint = "Click an opposing unit (Esc cancels)"
+		elif _targeting == "attack_move":
+			hint = "Click ground to attack-move (Esc cancels)"
 		_cast_label.text = hint
 
 
@@ -1151,29 +1243,12 @@ func _on_faction_changed(_faction: Resource) -> void:
 	_refresh_global()
 
 
-## Refresh the team-0 spawn button against the selected faction's unit_scene.
+## Refresh the team-0 spawn buttons when the selected faction's roster changes.
 func _update_ally_spawn() -> void:
-	if _ally_spawn_btn == null:
-		return
 	var gs := _state_node()
-	if gs == null or gs.faction == null:
-		_ally_spawn_btn.disabled = true
-		_ally_spawn_name.text = "No allied unit"
-		_ally_spawn_btn.tooltip_text = "No faction selected"
-		return
-	var faction: Resource = gs.faction
-	var scene: PackedScene = faction.get("unit_scene")
-	if scene == null:
-		_ally_spawn_btn.disabled = true
-		_ally_spawn_name.text = "No allied unit"
-		_ally_spawn_btn.tooltip_text = "No allied unit for %s yet" % str(faction.get("display_name"))
-		return
-	_ally_spawn_btn.disabled = false
-	var n := str(faction.get("unit_display_name"))
-	if n == "":
-		n = "Allied unit"
-	_ally_spawn_name.text = n
-	_ally_spawn_btn.tooltip_text = "Spawn friendly %s" % n
+	var faction: Resource = gs.faction if gs != null else null
+	if faction != _ally_faction or _ally_roster_size_now() != _ally_roster_size:
+		_rebuild_ally_spawn_buttons()
 
 
 # ------------------------------------------------------------------ tooltips
@@ -1194,7 +1269,7 @@ func _show_melter_tooltip() -> void:
 		return
 	var ab = lead.get("melter")
 	if ab != null:
-		var sub := " (Q, self-cast)" if bool(ab.get("self_cast")) else " (Q, ground target)"
+		var sub := " (Q, toggle)" if bool(ab.get("self_cast")) else " (Q, ground target)"
 		_tooltip.show_ability(ab, GLYPH_MELTER, sub)
 		_position_tooltip(_melter_btn)
 

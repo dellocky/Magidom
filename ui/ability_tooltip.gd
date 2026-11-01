@@ -33,12 +33,23 @@ func show_ability(ability: Resource, accent: Color, sub: String) -> void:
 	content_add(_rows)
 	if ability.get("damage") != null:
 		_add_row("Damage", _num(ability.get("damage")))
-	if ability.get("range_units") != null:
-		_add_row("Cast range", _num(ability.get("range_units")))
+	var cast_range := float(ability.get("range_units"))
+	if cast_range > 0.0:
+		_add_row("Cast range", _num(cast_range))
+	elif bool(ability.get("self_cast")) and float(ability.get("radius_units")) > 0.0:
+		_add_row("Blast radius", _num(ability.get("radius_units")))
 	if ability.get("mana_cost") != null and float(ability.get("mana_cost")) > 0.0:
 		_add_row("Mana", _num(ability.get("mana_cost")))
 	if ability.get("cooldown") != null:
 		_add_row("Cooldown", _secs(ability.get("cooldown")) + "s")
+	if ability.get("health_cost_fraction") != null and float(ability.get("health_cost_fraction")) > 0.0:
+		_add_row("Health cost", _pct(ability.get("health_cost_fraction")))
+	if ability.get("move_speed_bonus_fraction") != null and float(ability.get("move_speed_bonus_fraction")) != 0.0:
+		_add_row("Imp move speed", _signed_pct(ability.get("move_speed_bonus_fraction")))
+	if ability.get("attack_speed_bonus_fraction") != null and float(ability.get("attack_speed_bonus_fraction")) != 0.0:
+		_add_row("Imp attack speed", _signed_pct(ability.get("attack_speed_bonus_fraction")))
+	if ability.get("buff_duration") != null and float(ability.get("buff_duration")) > 0.0:
+		_add_row("Duration", _secs(ability.get("buff_duration")) + "s")
 	if bool(ability.get("channel")):
 		if ability.get("duration") != null:
 			_add_row("Duration", _secs(ability.get("duration")) + "s")

@@ -1,17 +1,24 @@
 extends Node3D
 ## Animation preview: pick a unit from the dropdown, then switch clips with the
-## number keys (Space pauses). Model scenes and their clip lists live in UNITS.
+## number keys (Space pauses). Clips are read from each loaded model, so a new
+## .glb shows up without touching this script.
 
 const UNITS := [
 	{
 		"name": "Hawk Rider",
 		"scene": "res://units/hawkRider/hawk_rider.tscn",
-		"clips": ["idle", "move", "finger", "staff_twirl"],
 	},
 	{
 		"name": "Martyr",
 		"scene": "res://units/martyr/martyr.tscn",
-		"clips": ["idle", "run", "slap", "sillyrun"],
+	},
+	{
+		"name": "Imp Handler",
+		"scene": "res://units/impHandler/imp_handler.tscn",
+	},
+	{
+		"name": "Imp",
+		"scene": "res://units/impHandler/imp.tscn",
 	},
 ]
 
@@ -70,7 +77,10 @@ func select_unit(index: int) -> void:
 	_model.position = Vector3.ZERO
 	add_child(_model)
 	_player = _model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	_clips = (unit["clips"] as Array).duplicate()
+	# Read the clips from the model itself so a new .glb needs no preview edits.
+	if _player != null:
+		for clip in _player.get_animation_list():
+			_clips.append(clip)
 	if _dropdown != null:
 		_dropdown.select(_unit_index)
 	play_clip(0)

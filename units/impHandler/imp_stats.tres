@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3 uid="uid://cwf2t1rxaeu7i"]
+
+[ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Imp"
+move_speed = 110.0
+attack_damage = 30.0
+armor = 0.0
+max_health = 200.0
+max_mana = 0.0
+vision_range = 500.0

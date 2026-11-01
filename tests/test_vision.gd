@@ -105,8 +105,9 @@ func run() -> void:
 	await process_frame
 	check(level.hud.get_minimap().vision_system == level.vision_system, "scene minimap shares vision service")
 	check(level.hud.get_overlay().vision_system == level.vision_system, "world bars share vision service")
-	var friendly: Node3D = level.units.get_child(0)
-	var opponent: Node3D = level.units.get_child(1)
+	check(level.units.get_child_count() == 0, "test level starts with no spawned units")
+	var friendly: Node3D = level.spawn_unit(0)
+	var opponent: Node3D = level.spawn_unit(1)
 	level.controller.set_selection([friendly, opponent])
 	check(level.controller.selected == [friendly], "controller filters enemy selection")
 	level.fog_enabled = false

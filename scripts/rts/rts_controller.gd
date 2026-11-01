@@ -57,6 +57,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			stop_selected()
 		elif event.is_action_pressed("unit_melter"):
 			begin_targeting("melter")
+		elif event.is_action_pressed("unit_attack_move"):
+			begin_attack_move()
 		elif event.is_action_pressed("camera_focus"):
 			rig.focus_units(selected)
 	if not event is InputEventMouseButton or not event.pressed:
@@ -208,6 +210,18 @@ static func formation_offset(index: int, count: int) -> Vector3:
 	return Vector3((index % columns - (columns - 1) * 0.5) * 4.2, 0, (floorf(float(index) / columns) - (rows - 1) * 0.5) * 4.2)
 
 
+## A + left click: march selected units to a ground point, engaging enemies
+## they meet on the way.
+func begin_attack_move() -> void:
+	var movers: Array = selected.filter(func(unit): return _can_control(unit) and unit.accepts_orders())
+	if movers.is_empty():
+		hud.play_deny()
+		return
+	cancel_targeting()
+	targeting = "attack_move"
+	hud.set_targeting("attack_move")
+
+
 func begin_targeting(mode: String) -> void:
 	cancel_targeting()
 	if selected.is_empty():
@@ -259,6 +273,20 @@ func begin_global_targeting(spell: Resource) -> void:
 
 
 func _confirm_target(screen: Vector2) -> void:
+	if targeting == "attack_move":
+		var move_point: Variant = ground_hit(screen)
+		if move_point == null:
+			return
+		var movers: int = 0
+		for unit in selected:
+			if _can_control(unit) and unit.issue_attack_move(move_point):
+				movers += 1
+		if movers > 0:
+			FX.move_marker(level, Units.clamp_to_arena(move_point) + Vector3.UP * 0.09)
+			cancel_targeting()
+		else:
+			hud.play_deny()
+		return
 	if targeting == "global":
 		var point: Variant = ground_hit(screen)
 		if point == null:

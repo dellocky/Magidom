@@ -54,7 +54,7 @@ func _init() -> void:
 			_check(not gb.intersects(rects[o]), "global bar overlaps %s at %s" % [o, size])
 
 		# Hero internals: portrait | stats | abilities above bars; Stop outside slots.
-		var portrait: Rect2 = hud._portrait_rects[2].get_global_rect()
+		var portrait: Rect2 = (hud._bottom.find_child("PortraitFrame", true, false).get_child(0) as Control).get_global_rect()
 		var stats: Rect2 = hud._stats_panel.get_global_rect()
 		var slots: Array = [hud._bolt_btn, hud._melter_btn, hud._empty_slots[0], hud._empty_slots[1]]
 		_check(portrait.end.x <= stats.position.x + 1.0, "portrait left of stats")

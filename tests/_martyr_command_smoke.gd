@@ -42,8 +42,8 @@ func _ready() -> void:
 	level.fog_enabled = false
 	add_child(level)
 	await get_tree().process_frame
-	var unit: Node3D = level.units.get_child(0)
-	var enemy: Node3D = level.units.get_child(1)
+	var unit: Node3D = level.spawn_unit(0)
+	var enemy: Node3D = level.spawn_unit(1)
 	level.rig.set_process(false)
 	level.controller.set_selection([unit])
 	check(unit.unit_name == "Martyr", "level spawns Martyr scene through faction")

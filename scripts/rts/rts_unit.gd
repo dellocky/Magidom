@@ -10,6 +10,7 @@ signal vision_range_changed(units: float)
 const Units = preload("res://scripts/rts/game_units.gd")
 const Stats = preload("res://scripts/rts/unit_stats.gd")
 const Ability = preload("res://scripts/rts/ability_definition.gd")
+const Animations = preload("res://scripts/rts/unit_animations.gd")
 const FX = preload("res://effects/combat_fx.gd")
 const Audio = preload("res://audio/synth_audio.gd")
 enum State { IDLE, MOVING, CHASING, BOLT, CHANNEL, DEAD }
@@ -20,11 +21,16 @@ const CREDIT_EPSILON: float = 1e-9
 const MIN_AOE_MULTIPLIER: float = 0.01
 const MAX_AOE_MULTIPLIER: float = 100.0
 const SELECTION_RING_RADIUS: float = 2.15
+## Attack-move engages enemies inside at least this radius, in gameplay units.
+const ATTACK_MOVE_MIN_AGGRO_UNITS: float = 150.0
 
 @export_enum("Friendly", "Enemy") var team: int = 0
 @export var stats: Stats = preload("res://units/hawkRider/hawk_rider_stats.tres")
 @export var bolt: Ability = preload("res://units/hawkRider/lightning_bolt.tres")
 @export var melter: Ability = preload("res://units/hawkRider/base_melter.tres")
+## Per-action clip selection (spells 1-4, auto-attack, move, idle). Null keeps
+## the legacy clip names baked into each unit's ability resources.
+@export var animations: Animations
 
 var unit_name: String:
 	get: return stats.display_name
@@ -44,6 +50,9 @@ var frenzy_remaining: float = 0.0
 var frenzy_move_bonus: float = 0.0
 var frenzy_drain_fraction: float = 0.0
 var destination := Vector3.ZERO
+## True while moving under an attack-move order: engage enemies in aggro range
+## on the way, then resume toward the destination once combat ends.
+var attack_move_active: bool = false
 var attack_target: Node3D
 var channel_point := Vector3.ZERO
 var release_count: int = 0
@@ -183,12 +192,6 @@ func _channel_fx_visible() -> bool:
 	return fx_point_visible(channel_point)
 
 
-func _beam_fx_visible(tip: Variant, hit: Vector3) -> bool:
-	if not fx_point_visible(hit):
-		return false
-	return not is_instance_valid(tip) or fx_point_visible((tip as Node3D).global_position)
-
-
 func set_vision_range(units: float) -> void:
 	stats.vision_range = maxf(units, 1.0)
 	vision_range_changed.emit(stats.vision_range)
@@ -303,7 +306,21 @@ func issue_move(point: Vector3) -> bool:
 	if not accepts_orders():
 		return false
 	attack_target = null
+	attack_move_active = false
 	destination = Units.clamp_to_arena(point)
+	_set_state(State.MOVING)
+	return true
+
+
+## Attack-move: march to `point`, automatically engaging any visible enemy that
+## comes within the auto-attack range or ATTACK_MOVE_MIN_AGGRO_UNITS, whichever
+## is larger. Combat ends back on the road to `point`.
+func issue_attack_move(point: Vector3) -> bool:
+	if not accepts_orders():
+		return false
+	attack_target = null
+	destination = Units.clamp_to_arena(point)
+	attack_move_active = true
 	_set_state(State.MOVING)
 	return true
 
@@ -311,6 +328,7 @@ func issue_move(point: Vector3) -> bool:
 func issue_attack(target: Node3D) -> bool:
 	if not can_cast_bolt() or not can_target(target):
 		return false
+	attack_move_active = false
 	attack_target = target
 	_set_state(State.CHASING)
 	return true
@@ -320,6 +338,7 @@ func issue_stop() -> bool:
 	if not is_alive() or state == State.BOLT:
 		return false
 	attack_target = null
+	attack_move_active = false
 	_set_state(State.IDLE)
 	return true
 
@@ -331,6 +350,7 @@ func issue_cast_melter(point: Vector3) -> bool:
 	if _horizontal_distance(global_position, point) > Units.to_metres(melter.range_units):
 		return false
 	attack_target = null
+	attack_move_active = false
 	channel_point = point
 	mana -= melter.mana_cost
 	melter_cooldown_remaining = melter.cooldown
@@ -391,12 +411,20 @@ func advance_simulation(delta: float) -> void:
 			frenzy_drain_fraction = 0.0
 	match state:
 		State.MOVING:
-			if _move_toward(destination, delta):
+			var engaged := false
+			if attack_move_active:
+				var enemy := _nearest_enemy_in_aggro()
+				if enemy != null:
+					attack_target = enemy
+					_set_state(State.CHASING)
+					engaged = true
+			if not engaged and _move_toward(destination, delta):
+				attack_move_active = false
 				_set_state(State.IDLE)
 		State.CHASING:
 			if bolt == null or not can_target(attack_target):
 				attack_target = null
-				_set_state(State.IDLE)
+				_resume_after_combat()
 			elif _horizontal_distance(global_position, attack_target.global_position) <= Units.to_metres(bolt.range_units):
 				if can_cast_bolt():
 					mana -= bolt.mana_cost
@@ -404,7 +432,7 @@ func advance_simulation(delta: float) -> void:
 					_face(attack_target.global_position, 1.0)
 					_set_state(State.BOLT)
 				elif mana < bolt.mana_cost:
-					_set_state(State.IDLE)
+					_resume_after_combat()
 			else:
 				_move_toward(attack_target.global_position, delta)
 	var animation_delta := _movement_animation_delta(delta)
@@ -415,8 +443,12 @@ func advance_simulation(delta: float) -> void:
 			_release_bolt()
 		if is_instance_valid(_charge):
 			_charge.set_charge(clampf(cast_elapsed / bolt.release_time, 0.0, 1.0) if not _released else maxf(0.0, 1.0 - (cast_elapsed - bolt.release_time) / 0.3))
-		if cast_elapsed >= player.get_animation(bolt.animation).length - 0.0001:
-			_set_state(State.CHASING if can_target(attack_target) else State.IDLE)
+		if cast_elapsed >= _current_cast_length(bolt.animation) - 0.0001:
+			if can_target(attack_target):
+				_set_state(State.CHASING)
+			else:
+				attack_target = null
+				_resume_after_combat()
 	elif state == State.CHANNEL:
 		_advance_channel(delta)
 	elif state in [State.IDLE, State.MOVING, State.CHASING]:
@@ -433,11 +465,37 @@ func _release_bolt() -> void:
 	release_count += 1
 	_charge_sound.stop()
 	if can_target(attack_target):
-		var hit: Vector3 = attack_target.global_position + Vector3.UP * 1.3
-		if effects_enabled:
-			FX.beam(get_parent(), staff_tip, hit, Callable(self, "_beam_fx_visible").bind(staff_tip, hit))
 		attack_target.receive_damage(self, bolt.damage, bolt.damage_type, {"canDamageBuildings": bolt.canDamageBuildings})
 	bolt_released.emit()
+
+
+## Auto-attack reach for attack-move, in gameplay units.
+func auto_attack_range_units() -> float:
+	if bolt == null:
+		return ATTACK_MOVE_MIN_AGGRO_UNITS
+	return maxf(bolt.range_units, ATTACK_MOVE_MIN_AGGRO_UNITS)
+
+
+## Closest visible opponent inside attack-move range, or null.
+func _nearest_enemy_in_aggro() -> Node3D:
+	if bolt == null:
+		return null
+	var reach := Units.to_metres(auto_attack_range_units())
+	var best: Node3D = null
+	var best_distance := INF
+	for other: Node3D in get_tree().get_nodes_in_group("rts_units"):
+		if not can_target(other):
+			continue
+		var distance := _horizontal_distance(global_position, other.global_position)
+		if distance <= reach and distance < best_distance:
+			best = other
+			best_distance = distance
+	return best
+
+
+## After combat: keep marching to an attack-move destination, else stand down.
+func _resume_after_combat() -> void:
+	_set_state(State.MOVING if attack_move_active else State.IDLE)
 
 
 func _advance_channel(delta: float) -> void:
@@ -517,17 +575,17 @@ func _set_state(next: State) -> void:
 	_volley_credit = 0.0
 	_strike_credit = 0.0
 	match state:
-		State.IDLE: _play(&"idle")
-		State.MOVING, State.CHASING: _play(&"move")
+		State.IDLE: _play_slot(&"idle")
+		State.MOVING, State.CHASING: _play_slot(&"move")
 		State.BOLT:
 			_released = false
-			_play(bolt.animation)
+			_play_slot(&"auto_attack", bolt.animation if bolt != null else &"")
 			if effects_enabled:
 				_charge = FX.charge(staff_tip)
 				if not _fog_hidden:
 					_charge_sound.play()
 		State.CHANNEL:
-			_play(melter.animation)
+			_play_slot(&"spell1", melter.animation if melter != null else &"")
 			if effects_enabled:
 				_vortex = FX.vortex(get_parent(), channel_point + Vector3.UP * 0.075, Callable(self, "_channel_fx_visible"))
 				_vortex.set_radius(Units.to_metres(effective_melter_radius_units(0.0)))
@@ -536,7 +594,50 @@ func _set_state(next: State) -> void:
 			_flap_sound.stop()
 
 
+## Plays the clip configured for `slot` in this unit's UnitAnimations, falling
+## back to `fallback` (normally the ability's own animation) when unset.
+func _play_slot(slot: StringName, fallback: StringName = &"") -> void:
+	_play(_slot_clip(slot, fallback))
+
+
+## The clip a category will use right now, advancing its alternation counter.
+func _slot_clip(slot: StringName, fallback: StringName = &"") -> StringName:
+	if animations != null:
+		var chosen := animations.clip_for(slot)
+		if chosen != &"":
+			return chosen
+	return fallback
+
+
+## The category's first clip without advancing its alternation counter.
+func _slot_peek(slot: StringName, fallback: StringName = &"") -> StringName:
+	if animations != null:
+		var chosen := animations.peek_clip(slot)
+		if chosen != &"":
+			return chosen
+	return fallback
+
+
+## Length of the clip currently playing (the auto-attack may alternate between
+## two clips), falling back to the ability's configured animation.
+func _current_cast_length(fallback: StringName) -> float:
+	if not is_instance_valid(player):
+		return 0.0
+	var clip := player.current_animation
+	if clip != &"" and player.has_animation(clip):
+		return player.get_animation(clip).length
+	if fallback != &"" and player.has_animation(fallback):
+		return player.get_animation(fallback).length
+	return 0.0
+
+
 func _play(clip: StringName) -> void:
+	if not is_instance_valid(player):
+		return
+	# A category may name a clip the current model does not carry (or the unit
+	# has no idle at all). Keep the previous pose instead of erroring out.
+	if clip == &"" or not player.has_animation(clip):
+		return
 	player.play(clip, 0.12 if clip in [&"idle", &"move"] else 0.0)
 	player.advance(0.0)
 	_flap_phase = 0.0

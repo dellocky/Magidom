@@ -29,6 +29,16 @@ extends Resource
 @export var baseline_volley_frequency: float = 1.0
 @export var baseline_strikes_per_volley: float = 1.0
 
+## Imp Handler support abilities: sacrifice health to empower leashed minions.
+## Fraction of the caster's max health paid on cast (0.25 = 25%).
+@export_range(0.0, 1.0, 0.01) var health_cost_fraction: float = 0.0
+## Move-speed bonus applied to linked minions (0.25 = +25%).
+@export_range(-1.0, 5.0, 0.01) var move_speed_bonus_fraction: float = 0.0
+## Attack-speed bonus applied to linked minions (0.25 = +25%).
+@export_range(-1.0, 5.0, 0.01) var attack_speed_bonus_fraction: float = 0.0
+## How long the minion buff lasts, in seconds.
+@export_range(0.0, 120.0, 0.1) var buff_duration: float = 0.0
+
 ## Strike throughput is measured against this fixed radius, not radius_units.
 const REFERENCE_RADIUS_UNITS: float = 50.0
 

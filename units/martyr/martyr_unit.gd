@@ -6,8 +6,6 @@ extends "res://scripts/rts/rts_unit.gd"
 
 ## Enemy centre distance (gameplay units) that triggers the baneling blast.
 const CONTACT_RANGE_UNITS: float = 40.0
-## Cosmetic whack impact radius (gameplay units), drawn on hit.
-const WHACK_FX_RADIUS_UNITS: float = 12.0
 
 var baneling_armed: bool = false
 
@@ -44,15 +42,17 @@ func _fix_loop_modes() -> void:
 
 
 func idle_clip() -> StringName:
-	return &"sillyrun" if baneling_armed else &"idle"
+	return &"sillyrun" if baneling_armed else _slot_clip(&"idle", &"idle")
 
 
 func move_clip() -> StringName:
-	return &"sillyrun" if baneling_armed else &"run"
+	return &"sillyrun" if baneling_armed else _slot_clip(&"move", &"run")
 
 
 func _play(clip: StringName) -> void:
 	if not is_instance_valid(player):
+		return
+	if clip == &"" or not player.has_animation(clip):
 		return
 	player.play(clip, 0.12 if clip in [&"idle", &"run", &"sillyrun"] else 0.0)
 	player.advance(0.0)
@@ -69,9 +69,9 @@ func _set_state(next: State) -> void:
 		State.MOVING, State.CHASING:
 			_play(move_clip())
 		State.BOLT:
-			_play(bolt.animation)
+			_play_slot(&"auto_attack", bolt.animation if bolt != null else &"")
 		State.CHANNEL:
-			_play(melter.animation)
+			_play_slot(&"spell1", melter.animation if melter != null else &"")
 		State.DEAD:
 			if is_instance_valid(player):
 				player.stop()
@@ -86,6 +86,7 @@ func issue_stop() -> bool:
 	if not accepts_orders():
 		return false
 	attack_target = null
+	attack_move_active = false
 	_set_state(State.IDLE)
 	return true
 
@@ -105,6 +106,7 @@ func issue_cast_melter(_point: Vector3) -> bool:
 		return false
 	mana -= melter.mana_cost
 	baneling_armed = true
+	attack_move_active = false
 	melter_cooldown_remaining = melter.cooldown
 	if state == State.BOLT:
 		if not can_target(attack_target):
@@ -123,6 +125,7 @@ func issue_attack(target: Node3D) -> bool:
 	if not baneling_armed and (bolt == null or mana < bolt.mana_cost):
 		return false
 	attack_target = target
+	attack_move_active = false
 	_set_state(State.CHASING)
 	return true
 
@@ -153,12 +156,20 @@ func advance_simulation(delta: float) -> void:
 			return
 	match state:
 		State.MOVING:
-			if _move_toward(destination, delta):
+			var engaged := false
+			if attack_move_active:
+				var enemy := _nearest_enemy_in_aggro()
+				if enemy != null:
+					attack_target = enemy
+					_set_state(State.CHASING)
+					engaged = true
+			if not engaged and _move_toward(destination, delta):
+				attack_move_active = false
 				_set_state(State.IDLE)
 		State.CHASING:
 			if not can_target(attack_target):
 				attack_target = null
-				_set_state(State.IDLE)
+				_resume_after_combat()
 			elif baneling_armed:
 				# Close to contact; the blast fires in _check_baneling_contact.
 				_move_toward(attack_target.global_position, delta)
@@ -183,18 +194,20 @@ func _advance_whack() -> void:
 	cast_elapsed = player.current_animation_position
 	if not _released and cast_elapsed >= bolt.release_time:
 		_release_whack()
-	if cast_elapsed >= player.get_animation(bolt.animation).length - 0.0001:
-		_set_state(State.CHASING if can_target(attack_target) else State.IDLE)
+	if cast_elapsed >= _current_cast_length(bolt.animation) - 0.0001:
+		if can_target(attack_target):
+			_set_state(State.CHASING)
+		else:
+			attack_target = null
+			_resume_after_combat()
 
 
-## Whack lands a little above the enemy's centre, with a small impact burst.
+## Whack lands a little above the enemy's centre. The slap itself is the effect;
+## auto-attacks no longer draw a lightning strike.
 func _release_whack() -> void:
 	_released = true
 	release_count += 1
 	if can_target(attack_target):
-		var hit := attack_target.global_position + Vector3.UP * 1.1
-		if effects_enabled:
-			FX.strike(get_parent(), hit, Units.to_metres(WHACK_FX_RADIUS_UNITS), Callable(self, "fx_point_visible").bind(hit))
 		attack_target.receive_damage(self, bolt.damage, bolt.damage_type, {"canDamageBuildings": bolt.canDamageBuildings})
 	bolt_released.emit()
 
@@ -251,6 +264,24 @@ func _explode() -> void:
 			continue
 		if Units.to_units(_horizontal_distance(other.global_position, origin)) <= radius_u + 1e-4:
 			other.receive_damage(self, melter.damage, melter.damage_type, {"canDamageBuildings": melter.canDamageBuildings})
-	if effects_enabled:
-		FX.strike(get_parent(), origin + Vector3.UP * 0.2, Units.to_metres(radius_u), Callable(self, "fx_point_visible").bind(origin))
+	if effects_enabled and fx_point_visible(origin):
+		_blast_ring(origin, Units.to_metres(radius_u))
 	_die()
+
+
+## A plain expanding ring: the Human Baneling detonates, it does not call down
+## Base Melter lightning.
+func _blast_ring(origin: Vector3, radius_m: float) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var ring := FX.ring(parent, Color(1.0, 0.62, 0.3), radius_m)
+	ring.position = origin + Vector3.UP * 0.08
+	var fade := func(value: float) -> void:
+		if is_instance_valid(ring):
+			(ring.material_override as ShaderMaterial).set_shader_parameter("fade", value)
+	# Bound to the ring, not the dying martyr, so the fade-out survives the death tween.
+	var tween := ring.create_tween()
+	tween.tween_property(ring, "scale", Vector3.ONE * 1.7, 0.45)
+	tween.parallel().tween_method(fade, 1.0, 0.0, 0.45)
+	tween.tween_callback(ring.queue_free)

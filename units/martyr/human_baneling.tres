@@ -11,5 +11,5 @@ animation = &"sillyrun"
 damage = 200.0
 range_units = 0.0
 cooldown = 12.0
-growth_per_second = 0.0
-maximum_radius_bonus = 0.0
+self_cast = true
+glyph = "baneling"

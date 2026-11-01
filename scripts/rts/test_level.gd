@@ -60,8 +60,6 @@ func _ready() -> void:
 	_pause_menu = PauseMenu.new()
 	_pause_menu.name = "PauseMenu"
 	add_child(_pause_menu)
-	spawn_unit(0)
-	spawn_unit(1)
 	vision_system.refresh_mask()
 	vision_system.refresh_unit_visibility()
 
@@ -74,7 +72,7 @@ func _process(_delta: float) -> void:
 	_floor_material.set_shader_parameter("fog_enabled", fog_enabled)
 
 
-func spawn_unit(team: int) -> Node3D:
+func spawn_unit(team: int, unit_index: int = 0) -> Node3D:
 	var living: Array = get_tree().get_nodes_in_group("rts_units").filter(func(unit): return unit.team == team)
 	if living.size() >= TEAM_LIMIT:
 		hud.play_deny()
@@ -97,15 +95,22 @@ func spawn_unit(team: int) -> Node3D:
 	var display := "Hawk Rider"
 	if team == 0:
 		var gs := get_node_or_null("/root/GameState")
-		if gs != null and gs.faction != null:
-			var us: PackedScene = gs.faction.get("unit_scene")
-			if us == null:
-				hud.play_deny()
-				return null
-			scene = us
-			display = str(gs.faction.get("unit_display_name"))
-			if display == "":
-				display = "Allied unit"
+		if gs == null or gs.faction == null:
+			hud.play_deny()
+			return null
+		var roster: Array = gs.faction.get("units")
+		if roster == null or unit_index < 0 or unit_index >= roster.size():
+			hud.play_deny()
+			return null
+		var entry: Resource = roster[unit_index]
+		var us: PackedScene = entry.get("unit_scene") if entry != null else null
+		if us == null:
+			hud.play_deny()
+			return null
+		scene = us
+		display = str(entry.get("display_name"))
+		if display == "":
+			display = "Allied unit"
 	var unit: Node3D = scene.instantiate()
 	unit.team = team
 	unit.vision_system = vision_system

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_animations.gd" id="1_animations"]
+[ext_resource type="Script" path="res://scripts/rts/unit_animation_choice.gd" id="2_choice"]
+[ext_resource type="PackedScene" path="res://units/impHandler/imp_handler.tscn" id="3_source"]
+
+[sub_resource type="Resource" id="Spell1"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+
+[sub_resource type="Resource" id="Spell2"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+
+[sub_resource type="Resource" id="Spell3"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+
+[sub_resource type="Resource" id="Spell4"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+
+[sub_resource type="Resource" id="AutoAttack"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+
+[sub_resource type="Resource" id="Move"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+animation = &"move"
+
+[sub_resource type="Resource" id="Idle"]
+script = ExtResource("2_choice")
+clip_names = PackedStringArray("idle", "move")
+animation = &"idle"
+
+[resource]
+script = ExtResource("1_animations")
+animation_source = ExtResource("3_source")
+spell1 = SubResource("Spell1")
+spell2 = SubResource("Spell2")
+spell3 = SubResource("Spell3")
+spell4 = SubResource("Spell4")
+auto_attack = SubResource("AutoAttack")
+move = SubResource("Move")
+idle = SubResource("Idle")

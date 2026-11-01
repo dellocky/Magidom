@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3 uid="uid://ctm43jfs4ntdl"]
+
+[ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Imp Handler"
+move_speed = 50.0
+attack_damage = 0.0
+armor = 3.0
+max_mana = 100.0
+vision_range = 500.0
+leash_range_units = 300.0

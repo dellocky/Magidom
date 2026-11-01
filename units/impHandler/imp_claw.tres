@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Claw"
+description = "A quick, vicious rake. The imp's auto-attack."
+lore = "It does not need to be taught to hate."
+animation = &"claw"
+damage_type = &"BAM"
+damage = 18.0
+range_units = 65.0
+mana_cost = 0.0
+cooldown = 1.1
+duration = 0.9
+release_time = 0.35
+glyph = "claw"

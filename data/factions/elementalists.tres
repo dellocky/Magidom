@@ -1,7 +1,13 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scripts/rts/faction.gd" id="1"]
-[ext_resource type="PackedScene" path="res://units/hawkRider/hawk_rider_unit.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="2"]
+[ext_resource type="PackedScene" path="res://units/hawkRider/hawk_rider_unit.tscn" id="3"]
+
+[sub_resource type="Resource" id="1"]
+script = ExtResource("2")
+unit_scene = ExtResource("3")
+display_name = "Hawk Rider"
 
 [resource]
 script = ExtResource("1")
@@ -9,5 +15,4 @@ id = &"elementalists"
 display_name = "EleMentalists"
 color = Color(0.38, 0.82, 1, 1)
 description = "Storm riders who hurl lightning from the back of a hawk."
-unit_scene = ExtResource("2")
-unit_display_name = "Hawk Rider"
+units = Array[Resource]([SubResource("1")])

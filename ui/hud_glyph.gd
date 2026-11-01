@@ -60,6 +60,12 @@ func _draw() -> void:
 			draw_line(_p(o, side, 0.62, 0.70), _p(o, side, 0.62, 0.30), color, w)
 			draw_line(_p(o, side, 0.12, 0.30), _p(o, side, 0.68, 0.30), color, w)
 			draw_arc(_p(o, side, 0.40, 0.30), side * 0.28, PI, TAU, 12, color, w)
+		"claw":
+			# Three raking slashes: an imp's natural weapon.
+			draw_line(_p(o, side, 0.16, 0.20), _p(o, side, 0.44, 0.82), color, w)
+			draw_line(_p(o, side, 0.40, 0.14), _p(o, side, 0.66, 0.78), color, w)
+			draw_line(_p(o, side, 0.64, 0.18), _p(o, side, 0.88, 0.74), color, w)
+			draw_line(_p(o, side, 0.12, 0.34), _p(o, side, 0.34, 0.30), color, w * 0.7)
 		"baneling":
 			# Eight-spike starburst with a hot centre: a detonation.
 			var c := o + Vector2(side, side) * 0.5
