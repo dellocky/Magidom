@@ -56,8 +56,19 @@ func run() -> void:
 	var friendly := spawn(0, Vector3(-8, 0.5, 0))
 	var enemy := spawn(1, Vector3(8, 0.5, 0))
 	var ally := spawn(0, Vector3(-15, 0.5, 0))
+	var displacements: Array = []
+	ally.forced_moved.connect(func(source, start, finish): displacements.append([source, start, finish]))
+	var previous := ally.global_position
+	check(ally.apply_forced_movement(enemy, Vector3(-80, 0.5, 0)), "external push moves a living unit")
+	check(displacements == [[enemy, previous, Vector3(-47, 0.5, 0)]], "forced movement reports swept, clamped segment")
+	check(not ally.apply_forced_movement(enemy, ally.global_position), "stationary push ignored")
+	ally.issue_move(previous)
+	ally.advance_simulation(0.1)
+	check(displacements.size() == 1, "ordinary move emits no forced movement")
+	ally.issue_stop()
+	ally.global_position = previous
 	check(friendly.unit_name == "Hawk Rider", "UI display name")
-	check(friendly.stats.move_speed == 100 and friendly.stats.attack_damage == 999 and friendly.stats.armor == 1, "combat stats")
+	check(friendly.stats.move_speed == 80 and friendly.stats.attack_damage == 999 and friendly.stats.armor == 1, "combat stats")
 	check(friendly.health == 500 and friendly.mana == 200, "health and mana stats")
 	check(friendly.bolt.cooldown == 60.0 and friendly.melter.cooldown == 30.0, "spell cooldown balance")
 	check(friendly.melter.range_units == 300.0, "Base Melter cast range halved")
@@ -139,8 +150,8 @@ func run() -> void:
 	check(not friendly.issue_move(Vector3.ZERO) and not friendly.issue_attack(durable), "channel rejects other actions")
 	friendly.advance_simulation(0.04)
 	check(friendly.melter_strike_count == 0 and durable.health == 5000, "no ambient field damage")
-	check(durable.get_effective_move_speed() == 90.0 and ally.get_effective_move_speed() == 100.0, "10% slow on opponents only")
-	check(friendly.get_effective_move_speed() == 100.0, "caster not slowed")
+	check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 0.9) and is_equal_approx(ally.get_effective_move_speed(), ally.stats.move_speed * 1.0), "10% slow on opponents only")
+	check(is_equal_approx(friendly.get_effective_move_speed(), friendly.stats.move_speed * 1.0), "caster not slowed")
 	friendly.advance_simulation(0.96)
 	check(friendly.melter_volley_count >= 1 and friendly.melter_strike_count >= 1, "volleys begin within one second")
 	friendly.advance_simulation(3.0)
@@ -164,18 +175,18 @@ func run() -> void:
 	strong.slow_fraction = 0.25
 	ally.melter = strong
 	check(ally.issue_cast_melter(durable.global_position), "second caster overlaps field")
-	check(durable.get_effective_move_speed() == 75.0, "strongest slow wins, no stacking")
+	check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 0.75), "strongest slow wins, no stacking")
 	ally.issue_stop()
-	check(durable.get_effective_move_speed() == 90.0, "slow removal when one field ends")
+	check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 0.9), "slow removal when one field ends")
 	ally.melter = strong.duplicate()
 	ally.melter.slow_fraction = 0.1
 	ally.melter_cooldown_remaining = 0.0
 	ally.issue_cast_melter(durable.global_position)
-	check(durable.get_effective_move_speed() == 90.0, "equal overlapping slows do not stack")
+	check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 0.9), "equal overlapping slows do not stack")
 	ally.issue_stop()
 	ally.global_position = Vector3(-15, 0.5, 0)
 	check(friendly.issue_stop() and friendly.state == 0, "S interrupts channel")
-	check(durable.get_effective_move_speed() == 100.0, "slow removed on interrupt")
+	check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 1.0), "slow removed on interrupt")
 	var count_after_stop: int = friendly.melter_strike_count
 	var hp_after_stop: float = durable.health
 	friendly.advance_simulation(5.0)
@@ -224,7 +235,7 @@ func run() -> void:
 			friendly.advance_simulation(2.0)
 			windows.append(friendly.melter_strike_count - s1)
 		else:
-			check(durable.get_effective_move_speed() == 90.0, "modified field still slows")
+			check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 0.9), "modified field still slows")
 			friendly.clear_aoe_modifier(&"test")
 			check(friendly.effective_melter_radius_units(0.0) == 50.0, "AoE modifier cleared")
 			check(not friendly.set_aoe_modifier(&"bad", -1.0) and not friendly.set_aoe_modifier(&"bad", NAN), "invalid modifiers rejected")
@@ -237,7 +248,7 @@ func run() -> void:
 	friendly.advance_simulation(24.0)
 	check(friendly.state == 0, "duration clipped and channel exits")
 	check(friendly.melter_cooldown_remaining == 6.0, "full channel leaves six seconds of cooldown")
-	check(durable.get_effective_move_speed() == 100.0, "no slow after channel end")
+	check(is_equal_approx(durable.get_effective_move_speed(), durable.stats.move_speed * 1.0), "no slow after channel end")
 	var finished_count: int = friendly.melter_strike_count
 	friendly.advance_simulation(3.0)
 	check(friendly.melter_strike_count == finished_count, "no strikes after channel ends")
@@ -249,12 +260,12 @@ func run() -> void:
 	ally.global_position = Vector3(-15, 0.5, 0)
 	check(ally.issue_cast_melter(victim2.global_position), "caster begins channel")
 	ally.advance_simulation(2.0)
-	check(victim2.get_effective_move_speed() == 90.0, "victim slowed by living caster")
+	check(is_equal_approx(victim2.get_effective_move_speed(), victim2.stats.move_speed * 0.9), "victim slowed by living caster")
 	ally.receive_damage(victim2, 9999, &"BAM")
 	var dead_count: int = ally.melter_strike_count
 	ally.advance_simulation(5.0)
 	check(ally.state == 5 and ally.melter_strike_count == dead_count, "dead caster fires no deferred strikes")
-	check(victim2.get_effective_move_speed() == 100.0, "dead caster leaves no slow")
+	check(is_equal_approx(victim2.get_effective_move_speed(), victim2.stats.move_speed * 1.0), "dead caster leaves no slow")
 	victim2.free()
 	# Fog hooks use a fake vision service.
 	var fv := FakeVision.new()
@@ -322,7 +333,7 @@ func run() -> void:
 	friendly.global_position = Vector3(0, 0.5, 0)
 	friendly.issue_move(Vector3(20, 0.5, 0))
 	friendly.advance_simulation(1.0)
-	check(absf(friendly.global_position.x - 5.0) < 0.001, "movement speed 100u/s")
+	check(absf(friendly.global_position.x - Units.to_metres(friendly.stats.move_speed)) < 0.001, "one second travels the configured move speed")
 	for i in 20: friendly.advance_simulation(0.5)
 	check(friendly.state == 0 and friendly.player.current_animation == "idle", "arrival returns idle")
 	for i in 9:

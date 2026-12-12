@@ -6,6 +6,8 @@ signal damaged(amount: float, damage_type: StringName, flags: Dictionary)
 signal bolt_released
 signal melter_strike(point: Vector3, hits: int)
 signal vision_range_changed(units: float)
+## A push, pull or knockback moved this unit along a world-space segment.
+signal forced_moved(source: Node3D, start: Vector3, finish: Vector3)
 
 const Units = preload("res://scripts/rts/game_units.gd")
 const Stats = preload("res://scripts/rts/unit_stats.gd")
@@ -309,6 +311,20 @@ func issue_move(point: Vector3) -> bool:
 	attack_move_active = false
 	destination = Units.clamp_to_arena(point)
 	_set_state(State.MOVING)
+	return true
+
+
+## Apply one step of external displacement. A gate can test the entire segment
+## for contact, even when both endpoints fall outside its mouth.
+func apply_forced_movement(source: Node3D, point: Vector3) -> bool:
+	if not is_alive() or not is_instance_valid(source) or not point.is_finite():
+		return false
+	var start := global_position
+	var finish := Units.clamp_to_arena(point)
+	if start.is_equal_approx(finish):
+		return false
+	global_position = finish
+	forced_moved.emit(source, start, finish)
 	return true
 
 
