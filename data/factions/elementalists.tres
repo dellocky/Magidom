@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="2"]
 [ext_resource type="PackedScene" path="res://units/hawkRider/hawk_rider_unit.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://units/fireBomber/fire_bomber_unit.tscn" id="fire_bomber"]
+[ext_resource type="PackedScene" path="res://units/chillWyvern/chill_wyvern_unit.tscn" id="chill_wyvern"]
 
 [sub_resource type="Resource" id="1"]
 script = ExtResource("2")
@@ -15,11 +16,16 @@ script = ExtResource("2")
 unit_scene = ExtResource("fire_bomber")
 display_name = "Fire Bomber"
 
+[sub_resource type="Resource" id="chill_wyvern"]
+script = ExtResource("2")
+unit_scene = ExtResource("chill_wyvern")
+display_name = "Chill Wyvern"
+
 [resource]
 script = ExtResource("1")
 id = &"elementalists"
 display_name = "EleMentalists"
 color = Color(0.38, 0.82, 1, 1)
 description = "Storm riders who hurl lightning from the back of a hawk."
-units = Array[Resource]([SubResource("1"), SubResource("fire_bomber")])
-upgrades = Dictionary[StringName, String]({&"firestorm": "Fire Bomber · Firestorm"})
+units = Array[Resource]([SubResource("1"), SubResource("fire_bomber"), SubResource("chill_wyvern")])
+upgrades = Dictionary[StringName, String]({&"firestorm": "Fire Bomber · Firestorm", &"whiteout": "Chill Wyvern · Whiteout"})

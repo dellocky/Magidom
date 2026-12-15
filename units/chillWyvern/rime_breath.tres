@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/chillWyvern/frost_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Rime Breath"
+description = "Slow ground targets for two seconds and inflict bonus damage against light troops. Weak against fliers."
+lore = "A single breath can turn a hayfield to glass."
+range_units = 355
+mana_cost = 0
+cooldown = 1.25
+damage = 38
+damage_type = &"frost"
+radius_units = 0
+duration = 2
+release_time = 0.32
+animation = &"attack"
+glyph = "bolt"
+target_mode = "enemy"
+air_damage = 14
+light_bonus = 25
+slow_fraction = 0.32
