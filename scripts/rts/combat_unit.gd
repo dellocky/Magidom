@@ -4,6 +4,28 @@ extends "res://scripts/rts/rts_unit.gd"
 var spell_animation := 0.0
 
 
+static func strand(parent: Node3D, color: Color, width: float) -> MeshInstance3D:
+	var line := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(width, width, 1)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh.material = material
+	line.mesh = mesh
+	parent.add_child(line)
+	line.top_level = true
+	return line
+
+
+static func stretch(line: Node3D, start: Vector3, finish: Vector3) -> void:
+	var offset := finish - start
+	line.visible = offset.length_squared() > 0.0001
+	if line.visible:
+		line.global_position = (start + finish) * 0.5
+		line.look_at(finish, Vector3.RIGHT if absf(offset.normalized().y) > 0.99 else Vector3.UP)
+		line.scale.z = offset.length()
+
+
 func _ready() -> void:
 	add_to_group("rts_units")
 	stats = stats.duplicate() as Stats

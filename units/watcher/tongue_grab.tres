@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Tongue Grab"
+description = "Channel to stun a foe for three seconds. Stop to let go early."
+lore = "It has a taste for last words."
+range_units = 310
+mana_cost = 60
+cooldown = 13
+damage = 0
+damage_type = &"physical"
+radius_units = 0
+duration = 3
+release_time = 0.32
+animation = &"feast"
+glyph = "baneling"
+target_mode = "enemy"

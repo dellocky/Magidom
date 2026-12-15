@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Pit of Malice"
+description = "Enemies sink deeper over time. Two seconds inside the pit roots them."
+lore = "The mud remembers every foot that ever trod it."
+range_units = 345
+mana_cost = 80
+cooldown = 16
+damage = 0
+damage_type = &"physical"
+radius_units = 105
+duration = 6
+release_time = 2
+animation = &"summon"
+glyph = "melter"
+target_mode = "ground"
+buff_duration = 1.1
+slow_fraction = 0.22
