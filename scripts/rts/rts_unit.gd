@@ -412,6 +412,11 @@ func _refresh_melter_visuals() -> void:
 		_vortex.set_radius(Units.to_metres(effective_melter_radius_units(cast_elapsed)))
 
 
+## Linked companions can accompany a volunteer without becoming offerings.
+func tribute_escorts() -> Array[Node3D]:
+	return []
+
+
 func issue_move(point: Vector3) -> bool:
 	if not accepts_orders():
 		return false
@@ -462,6 +467,7 @@ func issue_attack(target: Node3D) -> bool:
 func issue_stop() -> bool:
 	if not is_alive() or state == State.BOLT:
 		return false
+	destination = Vector3.ZERO
 	attack_target = null
 	attack_move_active = false
 	_set_state(State.IDLE)

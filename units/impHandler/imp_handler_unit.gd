@@ -225,6 +225,10 @@ func _find_bone(fragment: String) -> int:
 	return -1
 
 
+func tribute_escorts() -> Array[Node3D]:
+	return _living_imps()
+
+
 func _living_imps() -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for imp in imps:

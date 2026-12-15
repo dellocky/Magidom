@@ -11,6 +11,7 @@ var tribute := 0
 var remaining := 0.0
 var opened := false
 var complete := false
+## A true value means the unit reached the mouth and waited for its escorts.
 var volunteers: Dictionary = {}
 var mouth: MeshInstance3D
 var preview: Node3D
@@ -69,8 +70,19 @@ func hit_test(camera: Camera3D, screen: Vector2, ground: Vector3) -> bool:
 func offer(unit: Node3D) -> bool:
 	if complete or unit.team != team or not unit.issue_move(global_position):
 		return false
-	volunteers[unit] = true
+	volunteers[unit] = false
+	for escort in unit.tribute_escorts():
+		escort.issue_move(global_position)
 	return true
+
+
+func _waiting_for_escorts(unit: Node3D) -> bool:
+	# A handler's death despawns his imps. Let the explicitly offered ones
+	# cross first, regardless of selection order or their distance behind him.
+	for escort in unit.tribute_escorts():
+		if volunteers.has(escort):
+			return true
+	return false
 
 
 func _physics_process(delta: float) -> void:
@@ -82,12 +94,20 @@ func _physics_process(delta: float) -> void:
 	for unit in volunteers.keys():
 		if complete:
 			break
-		if not is_instance_valid(unit) or not unit.is_alive() or not unit.destination.is_equal_approx(global_position):
+		if not is_instance_valid(unit) or unit.is_queued_for_deletion() or not unit.is_alive():
+			volunteers.erase(unit)
+		elif unit.state not in [unit.State.MOVING, unit.State.IDLE] or not unit.destination.is_equal_approx(global_position):
 			volunteers.erase(unit)
 		elif unit.global_position.distance_to(global_position) <= Units.to_metres(skill.mouth_radius_units):
+			if _waiting_for_escorts(unit):
+				volunteers[unit] = true
+				continue
 			volunteers.erase(unit)
 			unit._drain_health(unit.health)
 			_credit(unit)
+		elif volunteers[unit] and unit.state == unit.State.IDLE:
+			# Leash drag can carry a waiting handler past the mouth.
+			unit.issue_move(global_position)
 		elif unit.state != unit.State.MOVING:
 			volunteers.erase(unit)
 

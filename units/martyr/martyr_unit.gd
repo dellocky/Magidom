@@ -85,6 +85,7 @@ func accepts_orders() -> bool:
 func issue_stop() -> bool:
 	if not accepts_orders():
 		return false
+	destination = Vector3.ZERO
 	attack_target = null
 	attack_move_active = false
 	_set_state(State.IDLE)

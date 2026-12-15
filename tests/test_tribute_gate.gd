@@ -54,5 +54,38 @@ func run() -> void:
 	gate._physics_process(9.0)
 	var summoned := get_nodes_in_group("rts_units").filter(func(unit): return unit.unit_name == "Abyssal Colossus")
 	assert(summoned.size() == 1 and summoned[0].team == 0 and gate.complete)
+	level.free()
+	_test_pack(session, false)
+	_test_pack(session, true)
 	print("Tribute gate passed")
 	quit()
+
+
+func _test_pack(session: Node, offer_imps: bool) -> void:
+	session.set_upgrade(0, &"black_fiend_emblem", offer_imps)
+	var level := preload("res://scenes/testLevel.tscn").instantiate()
+	root.add_child(level)
+	var center := Vector3(16, 0.5, 0)
+	level.cast_global_spell(center, session.current_global_spell(1))
+	var gate := get_first_node_in_group("tribute_gates")
+	var handler: Node3D = level.spawn_unit(0, 1)
+	var selection := [handler]
+	if offer_imps:
+		selection.append_array(handler.imps)
+	level.controller.set_selection(selection)
+	level.controller.command_at(level.rig.camera.unproject_position(center))
+	assert(gate.volunteers.size() == selection.size())
+	for step in 300:
+		for imp in handler.imps:
+			imp.advance_simulation(0.05)
+		handler.advance_simulation(0.05)
+		gate._physics_process(0.05)
+		if gate.volunteers.is_empty():
+			break
+	assert(not handler.is_alive() and gate.tribute == selection.size())
+	var canceled: Node3D = level.spawn_unit(0, 0)
+	canceled.position = center
+	assert(gate.offer(canceled) and canceled.issue_stop())
+	gate._physics_process(0.05)
+	assert(canceled.is_alive() and gate.volunteers.is_empty())
+	level.free()
