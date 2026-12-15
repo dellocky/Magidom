@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://units/impHandler/imp_handler_stats.tres" id="3_stats"]
 [ext_resource type="Resource" path="res://units/impHandler/imp_handler_empower.tres" id="4_melter"]
 [ext_resource type="Resource" path="res://units/impHandler/imp_handler_animations.tres" id="5_animations"]
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/impHandler/overseer.tres" id="overseer"]
+[ext_resource type="Resource" path="res://units/impHandler/flying_lantern.tres" id="lantern"]
 
 [sub_resource type="SphereShape3D" id="PickShape"]
 radius = 1.8
@@ -15,6 +18,7 @@ stats = ExtResource("3_stats")
 bolt = null
 melter = ExtResource("4_melter")
 animations = ExtResource("5_animations")
+spells = Array[ExtResource("ability")]([null, ExtResource("overseer"), ExtResource("lantern")])
 
 [node name="Visual" parent="." instance=ExtResource("2_visual")]
 

@@ -45,7 +45,7 @@ func living_units() -> Array[Node]:
 
 
 func controls(unit: Node3D) -> bool:
-	return is_instance_valid(unit) and unit.is_alive() and (not fog_enabled or unit.team == player_team)
+	return is_instance_valid(unit) and unit.is_alive() and not unit.is_in_group("uncontrollable") and (not fog_enabled or unit.team == player_team)
 
 
 func can_see_point(team: int, point: Vector3) -> bool:

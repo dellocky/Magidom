@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://units/impHandler/lantern_unit.gd" id="unit"]
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="stats"]
+
+[sub_resource type="Resource" id="lantern"]
+script = ExtResource("stats")
+display_name = "Flying Lantern"
+airborne = true
+move_speed = 0.0
+attack_damage = 0.0
+max_health = 100.0
+max_mana = 0.0
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(1, 0.6, 0.14, 1)
+emission_enabled = true
+emission = Color(1, 0.38, 0.04, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="glass"]
+material = SubResource("gold")
+radial_segments = 6
+top_radius = 0.37
+bottom_radius = 0.27
+height = 0.87
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.18, 0.09, 0.23, 1)
+
+[sub_resource type="CylinderMesh" id="cap"]
+material = SubResource("iron")
+top_radius = 0.08
+bottom_radius = 0.55
+height = 0.41
+radial_segments = 6
+
+[sub_resource type="SphereShape3D" id="pick"]
+radius = 1.0
+
+[node name="Lantern" type="Node3D"]
+script = ExtResource("unit")
+stats = SubResource("lantern")
+bolt = null
+melter = null
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Glass" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("glass")
+
+[node name="Cap" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("cap")
+position = Vector3(0, 0.6, 0)
+
+[node name="Base" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("cap")
+position = Vector3(0, -0.6, 0)
+rotation = Vector3(3.14159, 0, 0)
+
+[node name="Glow" type="OmniLight3D" parent="Visual"]
+light_color = Color(1, 0.44, 0.12, 1)
+omni_range = 7.0
+
+[node name="PickBody" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody"]
+shape = SubResource("pick")

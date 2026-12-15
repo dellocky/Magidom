@@ -23,6 +23,9 @@ var handler: Node3D = null
 ## Horizontal world velocity (m/s) from the last physics step; the handler reads it.
 var frame_velocity := Vector3.ZERO
 var buff_remaining: float = 0.0
+var emblem_imp := false
+var overseer_speed := 1.0
+var normal_range := 0.0
 var buff_move_multiplier: float = 1.0
 var buff_attack_multiplier: float = 1.0
 
@@ -36,6 +39,8 @@ var _neck_bone: int = -1
 func _ready() -> void:
 	add_to_group("rts_units")
 	stats = stats.duplicate() as Stats
+	bolt = bolt.duplicate() as Ability
+	normal_range = bolt.range_units
 	var pick := get_node_or_null("PickBody") as CollisionObject3D
 	if pick != null:
 		_pick_layer_original = pick.collision_layer
@@ -120,7 +125,12 @@ func get_attack_speed_multiplier() -> float:
 
 
 func get_effective_move_speed() -> float:
-	return super.get_effective_move_speed() * buff_move_multiplier
+	return super.get_effective_move_speed() * buff_move_multiplier * overseer_speed
+
+
+func set_overseer(skill: Resource) -> void:
+	overseer_speed = 1.0 + skill.move_speed_bonus_fraction if skill else 1.0
+	bolt.range_units = normal_range + (skill.radius_units if skill else 0.0)
 
 
 func _tick_buff(delta: float) -> void:

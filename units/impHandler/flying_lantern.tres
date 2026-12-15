@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Flying Lantern"
+description = "Throw a lantern that grants flying vision for 30 seconds. It hangs in place and is invulnerable for the first 1.5 seconds."
+lore = "Some souls earn their freedom. Others earn a better view."
+range_units = 620.0
+radius_units = 540.0
+duration = 30.0
+buff_duration = 1.5
+mana_cost = 30.0
+cooldown = 24.0
+damage = 0.0
+glyph = "melter"

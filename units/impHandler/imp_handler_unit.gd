@@ -9,10 +9,9 @@ extends "res://scripts/rts/rts_unit.gd"
 ##    spot that would put him further than that from a living imp. Blocked
 ##    orders leave him in MOVING, pushing in place, until the imps relent.
 ##
-## His one ability ("Blood Pact", a self-cast) sacrifices a fraction of his max
-## health and buffs every currently leashed imp's move and attack speed.
 
 const ImpScene: PackedScene = preload("res://units/impHandler/imp_unit.tscn")
+const LanternScene = preload("res://units/impHandler/lantern_unit.tscn")
 
 const IMP_COUNT: int = 3
 ## Used when stats.leash_range_units is left at 0.
@@ -25,6 +24,8 @@ const LEASH_RADIUS_M: float = 0.045
 const PHYSICS_PRIORITY: int = 100
 
 var imps: Array[Node3D] = []
+var overseeing := false
+var whip_left := 0.0
 
 var _leashes: Node3D
 ## One Array[MeshInstance3D] of rope segments per leash slot.
@@ -60,6 +61,11 @@ func _ready() -> void:
 		_hand_bone = _find_bone("righthand")
 	_build_leashes()
 	_spawn_imps()
+	var session := get_node_or_null("/root/GameState")
+	if session != null:
+		session.upgrade_changed.connect(_research_changed)
+		if has_upgrade(&"black_fiend_emblem"):
+			_spawn_imps(true)
 	_play(&"idle")
 
 
@@ -73,7 +79,21 @@ func _exit_tree() -> void:
 
 # -------------------------------------------------------------------- spawn
 
-func _spawn_imps() -> void:
+func _research_changed(side: int, upgrade: StringName, enabled: bool) -> void:
+	if side != team or upgrade != &"black_fiend_emblem" or not is_alive():
+		return
+	if enabled:
+		_spawn_imps(true)
+	else:
+		for imp in _living_imps():
+			if imp.emblem_imp:
+				imps.erase(imp)
+				imp.remove_from_group("rts_units")
+				imp.queue_free()
+	_update_leashes()
+
+
+func _spawn_imps(emblem := false) -> void:
 	var host := get_parent()
 	if host == null:
 		return
@@ -81,17 +101,21 @@ func _spawn_imps() -> void:
 	forward.y = 0.0
 	forward = forward.normalized() if forward.length_squared() > 0.001 else Vector3.FORWARD
 	var side := forward.cross(Vector3.UP).normalized()
-	for index in IMP_COUNT:
+	for index in (2 if emblem else IMP_COUNT):
 		var imp: Node3D = ImpScene.instantiate()
 		var spread := lerpf(-0.55, 0.55, float(index) / float(maxi(IMP_COUNT - 1, 1)))
+		if emblem:
+			spread = -1.1 if index == 0 else 1.1
+		imp.emblem_imp = emblem
 		var offset := (forward * cos(spread) + side * sin(spread)) * IMP_SPAWN_RADIUS_M
 		imp.set("team", team)
 		imp.set("vision_system", vision_system)
 		imp.set("handler", self)
-		imp.name = "%sImp%d" % [name, index + 1]
+		imp.name = "%sImp%d" % [name, index + 1 + (IMP_COUNT if emblem else 0)]
 		imp.position = Units.clamp_to_arena(global_position + offset)
 		imp.rotation.y = rotation.y
 		host.add_child(imp)
+		imp.set_overseer(spells[1] if overseeing else null)
 		imps.append(imp)
 		if is_instance_valid(vision_system) and vision_system.has_method("register_unit"):
 			vision_system.register_unit(imp)
@@ -225,6 +249,15 @@ func advance_simulation(delta: float) -> void:
 	if incapacitated() or not is_alive():
 		return
 	_prune_imps()
+	if overseeing:
+		whip_left -= delta
+		for imp in _living_imps():
+			imp._drain_health(imp.stats.max_health * spells[1].health_cost_fraction * delta)
+		if whip_left <= 0 and not _living_imps().is_empty():
+			whip_left = spells[1].duration
+			_play_spell_animation()
+			_leash_material.emission_energy_multiplier = 3.0
+			create_tween().tween_property(_leash_material, "emission_energy_multiplier", 0.8, 0.35)
 	# Imps have already run this physics step (see PHYSICS_PRIORITY).
 	var drag := _imp_average_velocity()
 	if state == State.MOVING:
@@ -244,7 +277,7 @@ func advance_simulation(delta: float) -> void:
 		if _spell_animation_remaining > 0.0:
 			_spell_animation_remaining = maxf(0.0, _spell_animation_remaining - delta)
 			if _spell_animation_remaining <= 0.0:
-				_set_state(State.IDLE)
+				_play_slot(&"move" if state == State.MOVING else &"idle")
 	_update_leashes()
 
 
@@ -308,7 +341,8 @@ func _try_translate(travel: Vector3) -> bool:
 ## Leash length in game units, configured on this unit's stats resource.
 func leash_range_units() -> float:
 	var configured := float(stats.leash_range_units)
-	return configured if configured > 0.0 else DEFAULT_LEASH_RANGE_UNITS
+	var distance := configured if configured > 0.0 else DEFAULT_LEASH_RANGE_UNITS
+	return distance + (spells[1].range_units if overseeing else 0.0)
 
 
 func leash_range_metres() -> float:
@@ -325,6 +359,40 @@ func _leash_allows(point: Vector3) -> bool:
 
 
 # ------------------------------------------------------------------ abilities
+
+func issue_attack(target: Node3D) -> bool:
+	if not accepts_orders() or not can_target(target):
+		return false
+	var accepted := false
+	for imp in _living_imps():
+		if imp.issue_attack(target):
+			accepted = true
+	return accepted
+
+
+func spell_active(index: int) -> bool:
+	return index == 1 and overseeing
+
+
+func _perform_spell(index: int, point: Vector3, _target: Node3D, _direction: Vector3) -> bool:
+	if index == 1:
+		overseeing = not overseeing
+		whip_left = 0.0
+		for imp in _living_imps():
+			imp.set_overseer(spells[1] if overseeing else null)
+		return true
+	if index != 2:
+		return false
+	var lantern := LanternScene.instantiate()
+	lantern.team = team
+	lantern.vision_system = vision_system
+	lantern.position = point
+	get_parent().add_child(lantern)
+	lantern.launch(_hand_anchor_global(), spells[2])
+	if is_instance_valid(vision_system):
+		vision_system.register_unit(lantern)
+	_play_spell_animation()
+	return true
 
 func can_cast_melter() -> bool:
 	if not super.can_cast_melter():
