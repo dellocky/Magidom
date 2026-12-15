@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://units/hawkRider/hawk_rider_unit.tscn" id="base"]
+[ext_resource type="Script" path="res://units/lightningRider/lightning_rider_unit.gd" id="unit"]
+[ext_resource type="Resource" path="res://units/lightningRider/lightning_rider_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://units/lightningRider/storm_lance.tres" id="attack"]
+[ext_resource type="Resource" path="res://units/lightningRider/thunderhead.tres" id="spell"]
+
+[sub_resource type="StandardMaterial3D" id="electric"]
+shading_mode = 0
+albedo_color = Color(0.18, 0.76, 1, 1)
+emission_enabled = true
+emission = Color(0.07, 0.6, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="TorusMesh" id="halo"]
+material = SubResource("electric")
+inner_radius = 0.73
+outer_radius = 0.82
+rings = 18
+ring_segments = 6
+
+[node name="LightningRiderUnit" instance=ExtResource("base")]
+script = ExtResource("unit")
+stats = ExtResource("stats")
+bolt = ExtResource("attack")
+melter = ExtResource("spell")
+
+[node name="StormCrown" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 2.3, 0)
+mesh = SubResource("halo")

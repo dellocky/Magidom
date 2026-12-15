@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Storm Lance"
+description = "Research Storm Lance to unlock a powerful ranged lightning attack."
+lore = "He spent ten years teaching a storm to answer to its name."
+range_units = 465
+mana_cost = 0
+cooldown = 4
+damage = 115
+damage_type = &"lightning"
+radius_units = 0
+duration = 3.6
+release_time = 1.82
+animation = &"finger"
+glyph = "bolt"
+target_mode = "enemy"
+required_upgrade = &"storm_lance"
