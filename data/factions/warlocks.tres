@@ -24,3 +24,4 @@ color = Color(0.62, 0.23, 0.78, 1)
 description = "Dark bargainers who trade vitality for speed."
 units = Array[Resource]([SubResource("1"), SubResource("2")])
 global_spell = ExtResource("2")
+upgrades = Dictionary[StringName, String]({&"black_fiend_emblem": "Imp Handler · Black Fiend Emblem (5 imps)"})

@@ -12,6 +12,7 @@ var _panel: PanelContainer
 var _faction_opt: OptionButton
 var _mana_toggle: CheckButton
 var _money_toggle: CheckButton
+var _upgrades: VBoxContainer
 var _options_note: Label
 var _open := false
 var _just_opened := false
@@ -72,8 +73,19 @@ func _build() -> void:
 
 	if dev_options:
 		v.add_child(_sep())
-		var dev := _label("Dev options", 13, Color(0.95, 0.8, 0.35))
-		v.add_child(dev)
+		var tabs := TabContainer.new()
+		tabs.custom_minimum_size = Vector2(390, 178)
+		v.add_child(tabs)
+		var cheats := VBoxContainer.new()
+		cheats.name = "Cheats"
+		tabs.add_child(cheats)
+		var scroll := ScrollContainer.new()
+		scroll.name = "Upgrades"
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		tabs.add_child(scroll)
+		_upgrades = VBoxContainer.new()
+		_upgrades.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(_upgrades)
 
 		var frow := HBoxContainer.new()
 		frow.add_theme_constant_override("separation", 10)
@@ -82,17 +94,17 @@ func _build() -> void:
 		_faction_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_faction_opt.item_selected.connect(_on_faction_selected)
 		frow.add_child(_faction_opt)
-		v.add_child(frow)
+		cheats.add_child(frow)
 
 		_mana_toggle = CheckButton.new()
 		_mana_toggle.text = "Infinite mana"
 		_mana_toggle.toggled.connect(_on_mana_toggled)
-		v.add_child(_mana_toggle)
+		cheats.add_child(_mana_toggle)
 
 		_money_toggle = CheckButton.new()
 		_money_toggle.text = "Infinite money"
 		_money_toggle.toggled.connect(_on_money_toggled)
-		v.add_child(_money_toggle)
+		cheats.add_child(_money_toggle)
 
 
 func open() -> void:
@@ -146,6 +158,27 @@ func _sync_dev() -> void:
 	_faction_opt.select(idx)
 	_mana_toggle.set_pressed_no_signal(bool(gs.infinite_mana))
 	_money_toggle.set_pressed_no_signal(bool(gs.infinite_money))
+	_refresh_upgrades()
+
+
+func _refresh_upgrades() -> void:
+	var gs := _state()
+	for child in _upgrades.get_children():
+		_upgrades.remove_child(child)
+		child.queue_free()
+	if gs.faction == null or gs.faction.upgrades.is_empty():
+		_upgrades.add_child(_label("No upgrades for this faction", 14, Color.LIGHT_GRAY))
+		return
+	for upgrade: StringName in gs.faction.upgrades:
+		var toggle := CheckButton.new()
+		toggle.text = gs.faction.upgrades[upgrade]
+		toggle.button_pressed = gs.has_upgrade(0, upgrade)
+		toggle.toggled.connect(_on_upgrade_toggled.bind(upgrade))
+		_upgrades.add_child(toggle)
+
+
+func _on_upgrade_toggled(enabled: bool, upgrade: StringName) -> void:
+	_state().set_upgrade(0, upgrade, enabled)
 
 
 func _on_faction_selected(i: int) -> void:
@@ -153,6 +186,7 @@ func _on_faction_selected(i: int) -> void:
 	if gs == null or i < 0 or i >= gs.factions.size():
 		return
 	gs.set_faction(gs.factions[i].get("id"))
+	_refresh_upgrades()
 
 
 func _on_mana_toggled(pressed: bool) -> void:

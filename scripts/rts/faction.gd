@@ -9,5 +9,6 @@ extends Resource
 ## Each entry is a FactionUnit (unit_scene + display_name). Empty while the
 ## faction has no units yet.
 @export var units: Array[Resource] = []
+@export var upgrades: Dictionary[StringName, String] = {}
 ## Player global spell for this faction. Null while the faction has none yet.
 @export var global_spell: Resource

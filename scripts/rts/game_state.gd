@@ -8,6 +8,7 @@ signal money_changed(value: int)
 signal infinite_mana_changed(enabled: bool)
 signal infinite_money_changed(enabled: bool)
 signal global_cast_began()
+signal upgrade_changed(team: int, upgrade: StringName, enabled: bool)
 
 const FACTION_IDS := [
 	"warlocks", "elementalists", "fairy_fembois", "spiritualists",
@@ -24,6 +25,21 @@ var money: int = 0
 var infinite_mana: bool = false
 var infinite_money: bool = false
 var global_cooldown_remaining: float = 0.0
+var _research: Dictionary = {}
+
+
+func has_upgrade(team: int, upgrade: StringName) -> bool:
+	return upgrade == &"" or _research.get(team, {}).has(upgrade)
+
+
+func set_upgrade(team: int, upgrade: StringName, enabled: bool) -> void:
+	if upgrade == &"" or has_upgrade(team, upgrade) == enabled:
+		return
+	if enabled:
+		_research.get_or_add(team, {})[upgrade] = true
+	else:
+		_research[team].erase(upgrade)
+	upgrade_changed.emit(team, upgrade, enabled)
 
 
 func _ready() -> void:
