@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Pounce"
+description = "Leap into melee reach, strike the target and pursue it."
+lore = "One moment the fern is still. The next it has teeth."
+range_units = 175
+mana_cost = 0
+cooldown = 9
+damage = 48
+damage_type = &"physical"
+radius_units = 0
+duration = 0
+release_time = 0.32
+animation = &"reap"
+glyph = "baneling"
+target_mode = "enemy"

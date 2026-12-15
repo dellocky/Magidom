@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="entry"]
 [ext_resource type="PackedScene" path="res://units/skirmisher/skirmisher_unit.tscn" id="skirmisher"]
 [ext_resource type="PackedScene" path="res://units/tranqulist/tranqulist_unit.tscn" id="tranqulist"]
+[ext_resource type="PackedScene" path="res://units/raptorMantis/raptor_mantis_unit.tscn" id="raptor_mantis"]
 
 [sub_resource type="Resource" id="skirmisher"]
 script = ExtResource("entry")
@@ -15,11 +16,16 @@ script = ExtResource("entry")
 unit_scene = ExtResource("tranqulist")
 display_name = "Tranqulist"
 
+[sub_resource type="Resource" id="raptor_mantis"]
+script = ExtResource("entry")
+unit_scene = ExtResource("raptor_mantis")
+display_name = "Raptor Mantis"
+
 [resource]
 script = ExtResource("1")
 id = &"fairy_fembois"
 display_name = "Fairy Fembois"
 color = Color(1, 0.55, 0.82, 1)
 description = "Woodland raiders who use hidden crossings, ambushes and healing groves."
-units = Array[Resource]([SubResource("skirmisher"), SubResource("tranqulist")])
+units = Array[Resource]([SubResource("skirmisher"), SubResource("tranqulist"), SubResource("raptor_mantis")])
 upgrades = Dictionary[StringName, String]({&"briar_snare": "Skirmisher · Briar Snare", &"feylined_boots": "Skirmisher · Feylined Boots", &"sleep_dart": "Tranqulist · Sleep Dart"})

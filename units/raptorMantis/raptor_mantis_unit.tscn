@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://units/raptorMantis/raptor_mantis_unit.gd" id="unit"]
+[ext_resource type="PackedScene" path="res://units/raptorMantis/raptor_mantis.glb" id="model"]
+[ext_resource type="Resource" path="res://units/raptorMantis/raptor_mantis_stats.tres" id="stats"]
+[ext_resource type="Resource" path="res://units/raptorMantis/raptor_mantis_animations.tres" id="animations"]
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/raptorMantis/scissor_bite.tres" id="skill0"]
+[ext_resource type="Resource" path="res://units/raptorMantis/pounce.tres" id="skill1"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.25
+
+[node name="RaptorMantisUnit" type="Node3D"]
+script = ExtResource("unit")
+stats = ExtResource("stats")
+bolt = ExtResource("skill0")
+melter = null
+animations = ExtResource("animations")
+spells = Array[ExtResource("ability")]([ExtResource("skill1")])
+
+[node name="Visual" parent="." instance=ExtResource("model")]
+scale = Vector3(1.0, 1.0, 1.0)
+
+[node name="PickBody" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("PickShape")
