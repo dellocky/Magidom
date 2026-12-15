@@ -28,6 +28,7 @@ func _set_flight(enabled: bool) -> void:
 	for wing in $Visual.find_children("*Wing", "Node3D", true, false):
 		wing.visible = enabled
 	$Visual.position.y = 2.8 if enabled else 0.0
+	$PickBody.position.y = $Visual.position.y
 
 
 func mark(target: Node3D, amount: int) -> void:

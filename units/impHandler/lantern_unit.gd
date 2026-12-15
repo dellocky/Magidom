@@ -39,5 +39,6 @@ func advance_simulation(delta: float) -> void:
 		_tick_effects(delta)
 		remaining -= delta
 		$Visual.rotation.y += delta
+		$PickBody.position = $Visual.position
 		if remaining <= 0:
 			_drain_health(health)

@@ -179,7 +179,16 @@ func pick_unit(screen: Vector2) -> Node3D:
 		if distance_squared <= ring_radius * ring_radius and distance_squared < closest_distance_squared:
 			closest_unit = unit
 			closest_distance_squared = distance_squared
-	return closest_unit
+	if closest_unit != null:
+		return closest_unit
+	# A flying unit's body can project well outside its ground ring.
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + ray * 300.0, 2)
+	var body_hit: Dictionary = level.get_world_3d().direct_space_state.intersect_ray(query)
+	if not body_hit.is_empty():
+		var actor: Node3D = body_hit.collider.get_parent()
+		if actor.is_in_group("rts_units") and actor.is_alive() and _can_see(actor):
+			return actor
+	return null
 
 
 func _can_control(unit: Variant) -> bool:

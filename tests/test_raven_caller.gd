@@ -56,6 +56,12 @@ func run() -> void:
 	hero.advance_simulation(1.01)
 	assert(hero.feeding[second] == 7 and hero.banked == 0 and second.status_time.has(&"miss"))
 	assert(hero.cast_spell(3, origin) and hero.stats.airborne)
+	var body: Node3D = hero.get_node("PickBody/CollisionShape3D")
+	hero.set_physics_process(false)
+	await physics_frame
+	await physics_frame
+	var screen: Vector2 = level.rig.camera.unproject_position(body.global_position)
+	assert(level.controller.pick_unit(screen) == hero)
 	assert(hero.spell_mode(1) == "ground" and hero.spell_mode(2) == "self")
 	var prior_mana: float = hero.mana
 	assert(hero.cast_spell(2, origin) and hero.mana == prior_mana)
