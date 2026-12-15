@@ -21,6 +21,7 @@ const Choice = preload("res://scripts/rts/unit_animation_choice.gd")
 @export var spell2: Choice
 @export var spell3: Choice
 @export var spell4: Choice
+@export var spell5: Choice
 
 @export_group("Combat")
 ## The basic attack, played whenever the unit enters its attack state.
@@ -51,7 +52,7 @@ func _scan_clip_names() -> void:
 
 ## Every category, in inspector order.
 func all_choices() -> Array:
-	return [spell1, spell2, spell3, spell4, auto_attack, move, idle]
+	return [spell1, spell2, spell3, spell4, spell5, auto_attack, move, idle]
 
 
 ## The category resource for a slot name such as &"spell1" or &"idle".
@@ -65,6 +66,8 @@ func choice_for(slot: StringName) -> Choice:
 			return spell3
 		&"spell4":
 			return spell4
+		&"spell5":
+			return spell5
 		&"auto_attack":
 			return auto_attack
 		&"move":

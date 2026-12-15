@@ -30,7 +30,7 @@ const ATTACK_MOVE_MIN_AGGRO_UNITS: float = 150.0
 @export var stats: Stats = preload("res://units/hawkRider/hawk_rider_stats.tres")
 @export var bolt: Ability = preload("res://units/hawkRider/lightning_bolt.tres")
 @export var melter: Ability = preload("res://units/hawkRider/base_melter.tres")
-## Per-action clip selection (spells 1-4, auto-attack, move, idle). Null keeps
+## Per-action clip selection (spells 1-5, auto-attack, move, idle). Null keeps
 ## the legacy clip names baked into each unit's ability resources.
 @export var animations: Animations
 @export var spells: Array[Ability] = []

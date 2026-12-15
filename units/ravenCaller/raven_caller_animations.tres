@@ -39,6 +39,11 @@ script = ExtResource("2")
 clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
 animation = &"ascend"
 
+[sub_resource type="Resource" id="spell5"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"summon"
+
 [resource]
 script = ExtResource("1")
 animation_source = ExtResource("3")
@@ -49,3 +54,4 @@ spell1 = SubResource("spell1")
 spell2 = SubResource("spell2")
 spell3 = SubResource("spell3")
 spell4 = SubResource("spell4")
+spell5 = SubResource("spell5")

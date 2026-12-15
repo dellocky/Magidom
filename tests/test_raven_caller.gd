@@ -22,7 +22,9 @@ func run() -> void:
 	for clip in ["idle", "move", "attack", "reap", "feast", "summon", "ascend", "death"]:
 		assert(hero.player.has_animation(clip))
 	assert(hero.issue_attack(first))
-	for frame in 10:
+	hero.advance_simulation(0.1)
+	assert(not hero.cast_spell(4, origin) and hero.player.current_animation == &"attack")
+	for frame in 9:
 		hero.advance_simulation(0.1)
 	assert(hero.total_feeding() == 1 and first.health < first.stats.max_health)
 	hero.issue_stop()
@@ -35,6 +37,7 @@ func run() -> void:
 	hero.advance_simulation(0.6)
 	assert(hero.total_feeding() == 5 and first.position == origin and second.position == origin)
 	level.controller.begin_spell(4)
+	assert(hero.player.current_animation == &"summon")
 	var before: float = second.health
 	hero.advance_simulation(0.1)
 	assert(second.health < before and hero.calling)

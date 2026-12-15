@@ -3,12 +3,6 @@ extends SceneTree
 ## the model actually carries, alternation works A,B,A, chance mode honours its
 ## percentage, and the imp's auto-attack swaps between its two claw clips.
 
-const CONFIGS := {
-	"res://units/impHandler/imp_unit.tscn": "res://units/impHandler/imp_animations.tres",
-	"res://units/impHandler/imp_handler_unit.tscn": "res://units/impHandler/imp_handler_animations.tres",
-	"res://units/hawkRider/hawk_rider_unit.tscn": "res://units/hawkRider/hawk_rider_animations.tres",
-	"res://units/martyr/martyr_unit.tscn": "res://units/martyr/martyr_animations.tres",
-}
 var failures := 0
 
 
@@ -42,8 +36,17 @@ func run() -> void:
 	cfg.auto_attack.reset_sequence()
 
 	# Every unit carries a config whose clips exist in its model.
-	for scene_path: String in CONFIGS:
-		var scene: PackedScene = load(scene_path)
+	var scenes: Array[PackedScene] = [preload("res://units/impHandler/imp_unit.tscn")]
+	for faction in root.get_node("GameState").factions:
+		for entry in faction.units:
+			scenes.append(entry.unit_scene)
+		for global_spell in [faction.global_spell, faction.secondary_global_spell]:
+			if global_spell != null:
+				check(not global_spell.lore.is_empty(), global_spell.display_name + " has flavor text")
+				if global_spell.get("summon") != null:
+					scenes.append(global_spell.summon)
+	for scene in scenes:
+		var scene_path := scene.resource_path
 		var unit = scene.instantiate()
 		unit.effects_enabled = false
 		root.add_child(unit)
@@ -53,6 +56,13 @@ func run() -> void:
 			unit.free()
 			continue
 		var player: AnimationPlayer = unit.player
+		for skill in [unit.bolt, unit.melter] + unit.spells:
+			if skill != null:
+				check(not skill.lore.is_empty(), skill.display_name + " has flavor text")
+		for index in unit.spells.size():
+			if unit.spells[index] != null:
+				var clip := config.peek_clip(StringName("spell%d" % (index + 1)))
+				check(player.has_animation(clip), unit.spells[index].display_name + " has a cast clip")
 		for slot in [&"spell1", &"spell2", &"spell3", &"spell4", &"auto_attack", &"move", &"idle"]:
 			var choice: UnitAnimationChoice = config.choice_for(slot)
 			check(choice != null, "%s: %s category exists" % [scene_path, slot])

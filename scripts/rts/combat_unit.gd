@@ -69,9 +69,8 @@ func issue_attack(target: Node3D) -> bool:
 func cast_spell(index: int, point: Vector3, target: Node3D = null, direction := Vector3.ZERO) -> bool:
 	if not super.cast_spell(index, point, target, direction):
 		return false
-	if index < 4:
-		_play_slot(StringName("spell%d" % (index + 1)), spells[index].animation)
-		spell_animation = player.current_animation_length
+	_play_slot(StringName("spell%d" % (index + 1)), spells[index].animation)
+	spell_animation = player.current_animation_length
 	return true
 
 
