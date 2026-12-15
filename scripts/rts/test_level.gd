@@ -1,6 +1,5 @@
 extends Node3D
 
-const UnitScene = preload("res://units/hawkRider/hawk_rider_unit.tscn")
 const CameraRig = preload("res://scripts/rts/rts_camera.gd")
 const Controller = preload("res://scripts/rts/rts_controller.gd")
 const Vision = preload("res://scripts/rts/vision_system.gd")
@@ -82,6 +81,15 @@ func _process(_delta: float) -> void:
 
 
 func spawn_unit(team: int, unit_index: int = 0) -> Node3D:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or gs.faction == null or team not in [0, 1]:
+		hud.play_deny()
+		return null
+	var roster: Array = gs.faction.units if team == 0 else gs.opponents
+	if unit_index < 0 or unit_index >= roster.size() or roster[unit_index] == null or roster[unit_index].unit_scene == null:
+		hud.play_deny()
+		return null
+	var entry: Resource = roster[unit_index]
 	var living: Array = get_tree().get_nodes_in_group("rts_units").filter(func(unit): return unit.team == team)
 	if living.size() >= TEAM_LIMIT:
 		hud.play_deny()
@@ -100,27 +108,8 @@ func spawn_unit(team: int, unit_index: int = 0) -> Node3D:
 		if not occupied:
 			position_found = candidate
 			break
-	var scene: PackedScene = UnitScene
-	var display := "Hawk Rider"
-	if team == 0:
-		var gs := get_node_or_null("/root/GameState")
-		if gs == null or gs.faction == null:
-			hud.play_deny()
-			return null
-		var roster: Array = gs.faction.get("units")
-		if roster == null or unit_index < 0 or unit_index >= roster.size():
-			hud.play_deny()
-			return null
-		var entry: Resource = roster[unit_index]
-		var us: PackedScene = entry.get("unit_scene") if entry != null else null
-		if us == null:
-			hud.play_deny()
-			return null
-		scene = us
-		display = str(entry.get("display_name"))
-		if display == "":
-			display = "Allied unit"
-	var unit: Node3D = scene.instantiate()
+	var display: String = entry.display_name
+	var unit: Node3D = entry.unit_scene.instantiate()
 	unit.team = team
 	unit.vision_system = vision_system
 	_spawn_counts[team] += 1

@@ -19,6 +19,7 @@ const MONEY_INFINITE := 999999999
 
 var faction: Resource = null
 var factions: Array[Resource] = []
+var opponents: Array[Resource] = []
 var mana: float = 0.0
 var max_mana: float = 1000.0
 var money: int = 0
@@ -58,12 +59,20 @@ func _process(delta: float) -> void:
 
 func _load_factions() -> void:
 	factions.clear()
+	opponents.clear()
 	for id: String in FACTION_IDS:
 		var path := FACTION_DIR + id + ".tres"
 		if ResourceLoader.exists(path):
 			var res: Resource = load(path)
 			if res != null:
 				factions.append(res)
+	# Preserve the tester's default enemy at index zero across faction changes.
+	for faction_entry in factions:
+		if faction_entry.id == DEFAULT_FACTION:
+			opponents.append_array(faction_entry.units)
+	for faction_entry in factions:
+		if faction_entry.id != DEFAULT_FACTION:
+			opponents.append_array(faction_entry.units)
 
 
 func faction_ids() -> PackedStringArray:

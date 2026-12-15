@@ -23,7 +23,6 @@ const SPELL_KEYS := ["Q", "W", "E", "R", "D"]
 const THEME_PATH := "res://ui/main_menu_theme.tres"
 const OVERLAY_SCRIPT := "res://ui/selection_overlay.gd"
 const ITEM_SLOTS_SCENE := "res://ui/item_slots.tscn"
-const HAWK_SCENE := "res://units/hawkRider/hawk_rider_unit.tscn"
 const SLOT_SCRIPT := preload("res://ui/ability_slot.gd")
 const GLYPH_SCRIPT := preload("res://ui/hud_glyph.gd")
 const TOOLTIP_SCRIPT := preload("res://ui/ability_tooltip.gd")
@@ -81,6 +80,8 @@ var _money_label: Label
 var _tooltip: PanelContainer
 var _deny_player: AudioStreamPlayer
 var _ally_spawn_list: VBoxContainer
+var _enemy_choice: OptionButton
+var _enemy_spawn: Button
 var _ally_spawn_buttons: Array[Button] = []
 var _ally_spawn_rects: Array[TextureRect] = []
 var _spawn_buttons: Array[Button] = []
@@ -412,17 +413,35 @@ func _build_spawn_panel(team: int) -> void:
 		# Team 0 buttons follow the selected faction's roster; rebuilt on change.
 		_ally_spawn_list = list
 	else:
-		list.add_child(_make_spawn_button(team, 0, col, "Hawk Rider"))
+		_enemy_choice = OptionButton.new()
+		_enemy_choice.name = "EnemyUnit"
+		_enemy_choice.add_theme_font_size_override("font_size", 12)
+		_enemy_choice.focus_mode = Control.FOCUS_NONE
+		list.add_child(_enemy_choice)
+		var gs := _state_node()
+		if gs != null:
+			for entry in gs.opponents:
+				_enemy_choice.add_item(entry.display_name)
+		_enemy_spawn = _make_spawn_button(team, 0, col, "")
+		list.add_child(_enemy_spawn)
+		_enemy_choice.item_selected.connect(_choose_enemy)
+		_choose_enemy(_enemy_choice.selected)
 
 
-## One spawn button: portrait, unit name and team tag. team 1 has a fixed
-## roster (Hawk Riders); team 0's index addresses the faction's unit roster.
+func _choose_enemy(index: int) -> void:
+	_enemy_spawn.disabled = index < 0
+	if index >= 0:
+		var entry: Resource = _state_node().opponents[index]
+		_enemy_spawn.tooltip_text = "Spawn enemy %s" % entry.display_name
+		_spawn_portrait(_enemy_spawn).texture = _portrait_for(entry.unit_scene.resource_path)
+
+
 func _make_spawn_button(team: int, index: int, col: Color, unit_name: String) -> Button:
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(88, 104)
 	btn.tooltip_text = "Spawn %s %s" % ["enemy" if team == 1 else "friendly", unit_name]
 	_style_button(btn, col)
-	btn.pressed.connect(func() -> void: spawn_requested.emit(team, index))
+	btn.pressed.connect(func() -> void: spawn_requested.emit(team, index if team == 0 else _enemy_choice.selected))
 
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -439,12 +458,10 @@ func _make_spawn_button(team: int, index: int, col: Color, unit_name: String) ->
 	tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(tr)
 	_portrait_rects.append(tr)
-	if team == 1:
-		tr.texture = _portrait_for(HAWK_SCENE)
-
-	var name_l := _label(unit_name, 11, TEXT)
-	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(name_l)
+	if team == 0:
+		var name_l := _label(unit_name, 11, TEXT)
+		name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(name_l)
 	var team_l := _label("+ Enemy" if team == 1 else "+ Friendly", 11, col)
 	team_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(team_l)
