@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Succubus"
+move_speed = 109
+max_health = 490
+max_mana = 190
+vision_range = 490
+attack_damage = 37
