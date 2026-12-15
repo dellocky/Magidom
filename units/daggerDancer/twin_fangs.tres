@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/daggerDancer/dancer_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Twin Fangs"
+description = "Cut twice in quick succession with paired daggers."
+lore = "The first blade draws the eye. The second draws blood."
+range_units = 46
+mana_cost = 0
+cooldown = 0.8
+damage = 36
+damage_type = &"physical"
+radius_units = 0
+duration = 0
+release_time = 0.32
+animation = &"attack"
+glyph = "whack"
+target_mode = "enemy"

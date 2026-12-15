@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://units/hawkRider/hawk_rider_unit.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://units/fireBomber/fire_bomber_unit.tscn" id="fire_bomber"]
 [ext_resource type="PackedScene" path="res://units/chillWyvern/chill_wyvern_unit.tscn" id="chill_wyvern"]
+[ext_resource type="PackedScene" path="res://units/daggerDancer/dagger_dancer_unit.tscn" id="dagger_dancer"]
 
 [sub_resource type="Resource" id="1"]
 script = ExtResource("2")
@@ -21,11 +22,16 @@ script = ExtResource("2")
 unit_scene = ExtResource("chill_wyvern")
 display_name = "Chill Wyvern"
 
+[sub_resource type="Resource" id="dagger_dancer"]
+script = ExtResource("2")
+unit_scene = ExtResource("dagger_dancer")
+display_name = "Dagger Dancer"
+
 [resource]
 script = ExtResource("1")
 id = &"elementalists"
 display_name = "EleMentalists"
 color = Color(0.38, 0.82, 1, 1)
 description = "Storm riders who hurl lightning from the back of a hawk."
-units = Array[Resource]([SubResource("1"), SubResource("fire_bomber"), SubResource("chill_wyvern")])
-upgrades = Dictionary[StringName, String]({&"firestorm": "Fire Bomber · Firestorm", &"whiteout": "Chill Wyvern · Whiteout"})
+units = Array[Resource]([SubResource("1"), SubResource("fire_bomber"), SubResource("chill_wyvern"), SubResource("dagger_dancer")])
+upgrades = Dictionary[StringName, String]({&"firestorm": "Fire Bomber · Firestorm", &"whiteout": "Chill Wyvern · Whiteout", &"storm_step": "Dagger Dancer · Storm Step"})

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/daggerDancer/dancer_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Storm Step"
+description = "Dash to a chosen point. The lightning wake damages enemies for four seconds. Overlapping wakes share one damage pulse."
+lore = "The thunder arrives three strides late."
+range_units = 375
+mana_cost = 45
+cooldown = 9
+damage = 11
+damage_type = &"lightning"
+radius_units = 37
+duration = 4
+release_time = 0.32
+animation = &"reap"
+glyph = "bolt"
+target_mode = "ground"
+required_upgrade = &"storm_step"
+interval = 0.25
+travel_speed = 850

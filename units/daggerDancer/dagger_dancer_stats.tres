@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Dagger Dancer"
+move_speed = 133
+max_health = 315
+max_mana = 135
+vision_range = 460
+attack_damage = 36
+light = true
+infantry = true
