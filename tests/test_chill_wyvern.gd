@@ -32,11 +32,26 @@ func run() -> void:
 	var before: float = ally.health
 	assert(rider.cast_spell(2, ally.position, ally))
 	assert(not ally.issue_move(Vector3.ZERO) and ally.receive_damage(foe, 10, &"physical") == 0)
+	var martyr := preload("res://units/martyr/martyr_unit.tscn").instantiate()
+	var imp := preload("res://units/impHandler/imp_unit.tscn").instantiate()
+	for attacker in [martyr, imp]:
+		attacker.team = 1
+		attacker.position = ally.position + Vector3.RIGHT
+		level.units.add_child(attacker)
+		assert(attacker.can_target(ally))
+		attacker.attack_target = ally
+	martyr._release_whack()
+	imp._release_claw()
+	assert(ally.health == before)
 	assert(ally.receive_damage(foe, 10, &"fire") == 10)
 	ally.get_child(-1)._physics_process(2.0)
 	assert(ally.health > before)
 	ally.advance_simulation(5)
 	assert(ally.accepts_orders())
+	before = ally.health
+	martyr._release_whack()
+	imp._release_claw()
+	assert(ally.health == before - martyr.bolt.damage - imp.bolt.damage)
 	rider.advance_simulation(30)
 	assert(not rider.stats.airborne and rider.mana == 0)
 	print("Chill Wyvern passed")
