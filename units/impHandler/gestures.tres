@@ -1,0 +1,55 @@
+[gd_resource type="AnimationLibrary" format=3]
+
+[sub_resource type="Animation" id="Animation_57apu"]
+length = 0.7
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Armature/Skeleton3D:mixamorig_RightArm")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0.30027556, 0.0463702, -0.092744365, 0.94819987, 0.11, 1, -0.21580759, 0.5164311, -0.62814724, 0.5405157, 0.23, 1, 0.07607823, 0.29592776, -0.3826536, 0.8719032, 0.4, 1, 0.20610517, 0.16107051, -0.22699986, 0.9381088, 0.7, 1, 0.30027556, 0.0463702, -0.092744365, 0.94819987)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Armature/Skeleton3D:mixamorig_RightForeArm")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.48543674, 0.83038807, -0.19378337, 0.1930153, 0.11, 1, 0.60394895, 0.70009696, -0.35396653, 0.14077541, 0.23, 1, 0.5225842, 0.7979091, -0.24115877, 0.17913531, 0.4, 1, 0.49965414, 0.81867445, -0.21167229, 0.18791696, 0.7, 1, 0.48543674, 0.83038807, -0.19378337, 0.1930153)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Armature/Skeleton3D:mixamorig_Spine2")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.010096536, 0.058607873, -0.05699987, 0.9966013, 0.11, 1, 0.042307794, 0.055771265, -0.20907813, 0.97539014, 0.23, 1, -0.006152365, 0.059488, 0.019802066, 0.9980136, 0.4, 1, 0.0010706433, 0.059141845, -0.01434522, 0.9981459, 0.7, 1, 0.010096536, 0.058607873, -0.05699987, 0.9966013)
+
+[sub_resource type="Animation" id="Animation_k7ddr"]
+length = 0.58
+tracks/0/type = "rotation_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Armature/Skeleton3D:mixamorig_RightArm")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0, 1, 0.30027556, 0.0463702, -0.092744365, 0.94819987, 0.18, 1, -0.16795218, 0.4883646, -0.5981168, 0.6128201, 0.27, 1, 0.1756178, 0.19490238, -0.26629147, 0.9275023, 0.4, 1, 0.2687042, 0.08671524, -0.14014429, 0.9490197, 0.58, 1, 0.30027556, 0.0463702, -0.092744365, 0.94819987)
+tracks/1/type = "rotation_3d"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Armature/Skeleton3D:mixamorig_RightForeArm")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = PackedFloat32Array(0, 1, 0.48543674, 0.83038807, -0.19378337, 0.1930153, 0.18, 1, 0.63147706, 0.6548267, -0.39626023, 0.124163784, 0.27, 1, 0.46100667, 0.8486423, -0.16367948, 0.20121689, 0.4, 1, 0.49021333, 0.8265463, -0.19976172, 0.1913304, 0.58, 1, 0.48543674, 0.83038807, -0.19378337, 0.1930153)
+tracks/2/type = "rotation_3d"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Armature/Skeleton3D:mixamorig_Spine2")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = PackedFloat32Array(0, 1, 0.010096536, 0.058607873, -0.05699987, 0.9966013, 0.18, 1, 0.02807352, 0.057206474, -0.14190267, 0.98782736, 0.27, 1, -0.0151695525, 0.059818737, 0.06244737, 0.9961385, 0.4, 1, -0.006152365, 0.059488, 0.019802066, 0.9980136, 0.58, 1, 0.010096536, 0.058607873, -0.05699987, 0.9966013)
+
+[resource]
+_data = {
+&"throw": SubResource("Animation_57apu"),
+&"whip": SubResource("Animation_k7ddr")
+}

@@ -20,7 +20,11 @@ func run() -> void:
 	var reach: float = imp.bolt.range_units
 	assert(handler.cast_spell(1, Vector3.ZERO))
 	assert(handler.issue_attack(enemy))
-	handler.advance_simulation(1.0)
+	var hand: Vector3 = handler._hand_anchor_global()
+	handler.advance_simulation(0.18)
+	assert(handler.player.current_animation == &"gestures/whip")
+	assert(handler._hand_anchor_global().y > hand.y + 0.1)
+	handler.advance_simulation(0.82)
 	assert(imp.get_effective_move_speed() == 2 * speed and imp.bolt.range_units > reach)
 	assert(imp.health < imp.stats.max_health and imp.attack_target == enemy)
 	assert(handler.cast_spell(1, Vector3.ZERO))
@@ -29,6 +33,7 @@ func run() -> void:
 	assert(handler.imps.size() == 3)
 	var point := handler.position + Vector3.FORWARD * 30
 	assert(handler.cast_spell(2, point))
+	assert(handler.player.current_animation == &"gestures/throw")
 	var lantern := get_first_node_in_group("lanterns")
 	assert(not level.vision_system.controls(lantern) and not lantern.issue_move(Vector3.ZERO))
 	assert(level.vision_system.can_see_point(0, point + Vector3.FORWARD * 10))

@@ -33,7 +33,7 @@ var _rope_parts: Array = []
 var _leash_material: StandardMaterial3D
 var _skeleton: Skeleton3D
 var _hand_bone: int = -1
-## Seconds left on the one-shot Blood Pact clip before idle resumes.
+## Seconds left on a one-shot gesture before locomotion resumes.
 var _spell_animation_remaining: float = 0.0
 
 
@@ -188,6 +188,9 @@ func _place_rope(parts: Array, hand: Vector3, neck: Vector3) -> void:
 		var t := float(i + 1) / float(count)
 		var point := hand.lerp(neck, t)
 		point.y -= sag * 4.0 * t * (1.0 - t)
+		if overseeing and whip_left > 0.0:
+			var wave := (spells[1].duration - whip_left - 0.18) / 0.30
+			point.y += sin(PI * t) * maxf(0, 1.0 - absf(t - wave) * 4.0) * 0.8
 		point.y = maxf(point.y, floor_y)
 		var segment: MeshInstance3D = parts[i]
 		var offset := point - previous
@@ -253,9 +256,9 @@ func advance_simulation(delta: float) -> void:
 		whip_left -= delta
 		for imp in _living_imps():
 			imp._drain_health(imp.stats.max_health * spells[1].health_cost_fraction * delta)
-		if whip_left <= 0 and not _living_imps().is_empty():
+		if whip_left <= 0 and _spell_animation_remaining <= 0 and not _living_imps().is_empty():
 			whip_left = spells[1].duration
-			_play_spell_animation()
+			_play_spell_animation(&"spell2")
 			_leash_material.emission_energy_multiplier = 3.0
 			create_tween().tween_property(_leash_material, "emission_energy_multiplier", 0.8, 0.35)
 	# Imps have already run this physics step (see PHYSICS_PRIORITY).
@@ -391,7 +394,7 @@ func _perform_spell(index: int, point: Vector3, _target: Node3D, _direction: Vec
 	lantern.launch(_hand_anchor_global(), spells[2])
 	if is_instance_valid(vision_system):
 		vision_system.register_unit(lantern)
-	_play_spell_animation()
+	_play_spell_animation(&"spell3")
 	return true
 
 func can_cast_melter() -> bool:
@@ -419,11 +422,10 @@ func issue_cast_melter(_point: Vector3) -> bool:
 	return true
 
 
-## One-shot cast clip (spell 1), then back to idle. Missing clips are ignored.
-func _play_spell_animation() -> void:
+func _play_spell_animation(slot := &"spell1") -> void:
 	if not is_instance_valid(player):
 		return
-	var clip := _slot_clip(&"spell1", melter.animation if melter != null else &"")
+	var clip := _slot_clip(slot, melter.animation if slot == &"spell1" else &"")
 	if clip == &"" or not player.has_animation(clip):
 		return
 	_play(clip)
