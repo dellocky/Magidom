@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Yew Longbow"
+description = "A slow, long-range bow shot."
+lore = "A year to season the wood. A breath to loose the string."
+range_units = 575
+mana_cost = 0
+cooldown = 2.35
+damage = 34
+damage_type = &"physical"
+radius_units = 0
+duration = 0
+release_time = 0.32
+animation = &"attack"
+glyph = "whack"
+target_mode = "enemy"

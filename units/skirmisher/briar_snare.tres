@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Briar Snare"
+description = "Set a trap that roots a ground enemy for 1.5 seconds, then bleeds and reveals it for 5 seconds."
+lore = "Follow the red thread back to the trespasser."
+range_units = 245
+mana_cost = 25
+cooldown = 10
+damage = 12
+damage_type = &"bleed"
+radius_units = 37
+duration = 45
+release_time = 1.5
+animation = &"feast"
+glyph = "whack"
+target_mode = "ground"
+buff_duration = 5
+required_upgrade = &"briar_snare"

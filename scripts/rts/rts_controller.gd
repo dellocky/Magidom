@@ -215,6 +215,15 @@ func command_at(screen: Vector2) -> void:
 				if _can_control(unit):
 					gate.offer(unit)
 			return
+	for portal in get_tree().get_nodes_in_group("tree_passages"):
+		if portal.team == selected.front().team and portal.global_position.distance_to(Units.clamp_to_arena(point)) <= 3.0:
+			var sent := false
+			for unit in selected:
+				if _can_control(unit) and portal.travel(unit):
+					sent = true
+			if not sent:
+				hud.play_deny()
+			return
 	var movers: Array = []
 	var accepted: int = 0
 	for unit in selected:

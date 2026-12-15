@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Windrun"
+description = "Gain 130% movement speed and dodge ranged attacks for four seconds."
+lore = "The wind lends its boots to those who travel light."
+range_units = 0
+mana_cost = 30
+cooldown = 15
+damage = 0
+damage_type = &"physical"
+radius_units = 0
+duration = 4
+release_time = 0.32
+animation = &"summon"
+glyph = "bolt"
+self_cast = true
+move_speed_bonus_fraction = 1.3
+required_upgrade = &"feylined_boots"

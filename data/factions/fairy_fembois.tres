@@ -1,10 +1,19 @@
 [gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://scripts/rts/faction.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="entry"]
+[ext_resource type="PackedScene" path="res://units/skirmisher/skirmisher_unit.tscn" id="skirmisher"]
+
+[sub_resource type="Resource" id="skirmisher"]
+script = ExtResource("entry")
+unit_scene = ExtResource("skirmisher")
+display_name = "Skirmisher"
 
 [resource]
 script = ExtResource("1")
 id = &"fairy_fembois"
 display_name = "Fairy Fembois"
 color = Color(1, 0.55, 0.82, 1)
-description = "Glamorous fae who have yet to take the field."
+description = "Woodland raiders who use hidden crossings, ambushes and healing groves."
+units = Array[Resource]([SubResource("skirmisher")])
+upgrades = Dictionary[StringName, String]({&"briar_snare": "Skirmisher · Briar Snare", &"feylined_boots": "Skirmisher · Feylined Boots"})
