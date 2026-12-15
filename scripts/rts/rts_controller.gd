@@ -378,7 +378,9 @@ func begin_global_targeting(spell: Resource) -> void:
 	global_spell = spell
 	targeting = "global"
 	_preview_caster = null
-	hud.set_targeting("global")
+	var session := get_node_or_null("/root/GameState")
+	var slot := 1 if session != null and spell == session.current_global_spell(1) else 0
+	hud.set_targeting("global", slot)
 	var radius: float = float(spell.get("aoe_radius_units"))
 	_preview = FX.ring(level, Color(0.92, 0.62, 0.32), Units.to_metres(radius))
 

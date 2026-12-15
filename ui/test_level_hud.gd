@@ -169,12 +169,13 @@ func play_deny() -> void:
 	_deny_player.play()
 
 
-func set_targeting(mode: String) -> void:
+func set_targeting(mode: String, global_slot := 0) -> void:
 	_targeting = mode
 	_bolt_btn.set_pressed_no_signal(mode == "attack")
 	_melter_btn.set_pressed_no_signal(mode == "melter")
 	if _global_btn != null:
-		_global_btn.set_pressed_no_signal(mode == "global")
+		_global_btn.set_pressed_no_signal(mode == "global" and global_slot == 0)
+		_secondary_global.set_pressed_no_signal(mode == "global" and global_slot == 1)
 	_refresh()
 
 
@@ -1227,7 +1228,6 @@ func _on_stop_pressed() -> void:
 
 func _on_global_pressed(slot := 0) -> void:
 	global_spell_requested.emit(slot)
-	_global_btn.set_pressed_no_signal(_targeting == "global")
 
 
 func _set_mana_fill(f: float) -> void:
@@ -1270,7 +1270,8 @@ func _refresh_global() -> void:
 		_global_spell_label.text = "No global spell"
 	else:
 		_global_btn.apply_state(true, bool(gs.can_cast_global()), float(gs.global_cooldown_remaining), float(spell.get("cooldown")))
-		_global_spell_label.text = "%s  (%s)" % [str(spell.get("display_name")), str(spell.get("key"))]
+		var shown := second if second != null and (_secondary_global.button_pressed or _secondary_global.is_hovered()) else spell
+		_global_spell_label.text = "%s  (%s)" % [shown.display_name, shown.key]
 	var mx := maxf(float(gs.max_mana), 1.0)
 	_set_mana_fill(clampf(float(gs.mana) / mx, 0.0, 1.0))
 	_global_mana_label.text = "Mana %s / %s" % [
