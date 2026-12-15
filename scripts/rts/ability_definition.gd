@@ -8,6 +8,7 @@ extends Resource
 @export var damage_type: StringName = &"BAM"
 @export var damage: float = 500.0
 @export var healing := 0.0
+@export var damage_per_second := 0.0
 @export var range_units: float = 600.0
 @export var mana_cost: float = 0.0
 @export var cooldown: float = 0.0
@@ -23,6 +24,7 @@ extends Resource
 @export var glyph: String = ""
 @export var radius_units: float = 50.0
 @export var length_units: float = 0.0
+@export var vector_endpoint := false
 @export_range(0.0, 1.0) var damage_reduction := 0.0
 @export var growth_per_second: float = 0.25
 @export var maximum_radius_bonus: float = 5.0

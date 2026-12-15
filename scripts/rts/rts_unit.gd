@@ -125,7 +125,7 @@ func cast_spell(index: int, point: Vector3, target: Node3D = null, direction := 
 	point = Units.clamp_to_arena(point)
 	if _horizontal_distance(global_position, point) > Units.to_metres(spell.range_units) + 0.0001:
 		return false
-	if not _perform_spell(index, point, target, direction.normalized()):
+	if not _perform_spell(index, point, target, direction if spell.vector_endpoint else direction.normalized()):
 		return false
 	mana -= spell.mana_cost
 	spell_cooldowns[index] = spell.cooldown
