@@ -1205,6 +1205,8 @@ func _refresh() -> void:
 		var dur := 0.0
 		if spell != null:
 			dur = float(spell.get("duration"))
+		if s2 == STATE_BOLT and is_instance_valid(cast_unit.player):
+			dur = cast_unit.player.current_animation_length
 		var el := float(cast_unit.get("cast_elapsed"))
 		var nm := str(spell.get("display_name")) if spell != null else _state_name(cast_unit)
 		_cast_bar.max_value = maxf(dur, 0.01)
@@ -1318,7 +1320,7 @@ func _show_bolt_tooltip() -> void:
 		return
 	var ab = lead.get("bolt")
 	if ab != null:
-		_tooltip.show_ability(ab, GLYPH_BOLT, " (RMB on enemy)")
+		_tooltip.show_ability(ab, GLYPH_BOLT, " (RMB on enemy)", true)
 		_position_tooltip(_bolt_btn)
 
 

@@ -43,8 +43,9 @@ extends Resource
 @export_range(-1.0, 5.0, 0.01) var move_speed_bonus_fraction: float = 0.0
 ## Attack-speed bonus applied to linked minions (0.25 = +25%).
 @export_range(-1.0, 5.0, 0.01) var attack_speed_bonus_fraction: float = 0.0
-## How long the minion buff lasts, in seconds.
+## How long a secondary effect lasts, in seconds, and its tooltip label.
 @export_range(0.0, 120.0, 0.1) var buff_duration: float = 0.0
+@export var buff_duration_label := "Duration"
 
 ## Strike throughput is measured against this fixed radius, not radius_units.
 const REFERENCE_RADIUS_UNITS: float = 50.0

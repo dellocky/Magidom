@@ -19,3 +19,4 @@ animation = &"ascend"
 glyph = "baneling"
 self_cast = true
 buff_duration = 1.35
+buff_duration_label = "Suspension"

@@ -4,6 +4,8 @@ extends PanelContainer
 ## position (it has no anchors of its own) and calls show_ability/show_global.
 
 const WIDTH := 264.0
+const GateSpell = preload("res://data/global_spells/gate_spell.gd")
+const OverseerAbility = preload("res://units/impHandler/overseer_ability.gd")
 const ACCENT := Color(0.38, 0.82, 1.0)
 
 var _content: VBoxContainer
@@ -26,13 +28,17 @@ func _init() -> void:
 	add_child(_content)
 
 
-func show_ability(ability: Resource, accent: Color, sub: String) -> void:
+func show_ability(ability: Resource, accent: Color, sub: String, basic_attack := false) -> void:
 	_reset()
 	content_add(_make_name(str(ability.get("display_name")), accent, sub))
 	_rows = _make_rows()
 	content_add(_rows)
 	if ability.get("damage") != null and float(ability.get("damage")) > 0.0:
 		_add_row("Damage", _num(ability.get("damage")))
+	if ability.healing > 0.0:
+		_add_row("Healing", _num(ability.healing))
+	if ability.damage_per_second > 0.0:
+		_add_row("Damage per second", _num(ability.damage_per_second))
 	var cast_range := float(ability.get("range_units"))
 	if cast_range > 0.0:
 		_add_row("Cast range", _num(cast_range))
@@ -40,19 +46,23 @@ func show_ability(ability: Resource, accent: Color, sub: String) -> void:
 		_add_row("Radius", _num(ability.get("radius_units")))
 	if ability.get("mana_cost") != null and float(ability.get("mana_cost")) > 0.0:
 		_add_row("Mana", _num(ability.get("mana_cost")))
-	if ability.get("cooldown") != null:
+	if ability.cooldown > 0.0:
 		_add_row("Cooldown", _secs(ability.get("cooldown")) + "s")
 	if ability.get("health_cost_fraction") != null and float(ability.get("health_cost_fraction")) > 0.0:
 		_add_row("Health cost", _pct(ability.get("health_cost_fraction")))
 	if ability.get("move_speed_bonus_fraction") != null and float(ability.get("move_speed_bonus_fraction")) != 0.0:
-		_add_row("Imp move speed", _signed_pct(ability.get("move_speed_bonus_fraction")))
+		_add_row("Move speed", _signed_pct(ability.get("move_speed_bonus_fraction")))
 	if ability.get("attack_speed_bonus_fraction") != null and float(ability.get("attack_speed_bonus_fraction")) != 0.0:
-		_add_row("Imp attack speed", _signed_pct(ability.get("attack_speed_bonus_fraction")))
-	if ability.get("buff_duration") != null and float(ability.get("buff_duration")) > 0.0:
-		_add_row("Duration", _secs(ability.get("buff_duration")) + "s")
+		_add_row("Attack speed", _signed_pct(ability.get("attack_speed_bonus_fraction")))
+	if ability is OverseerAbility:
+		_add_row("Extra tether", _num(ability.tether_bonus_units))
+		_add_row("Extra reach", _num(ability.attack_reach_bonus_units))
+		_add_row("Imp health drain", _pct(ability.imp_drain_per_second) + "/s")
+	if ability.duration > 0.0 and not basic_attack:
+		_add_row("Duration", _secs(ability.duration) + "s")
+	if ability.buff_duration > 0.0:
+		_add_row(ability.buff_duration_label, _secs(ability.buff_duration) + "s")
 	if bool(ability.get("channel")):
-		if ability.get("duration") != null:
-			_add_row("Duration", _secs(ability.get("duration")) + "s")
 		if ability.get("radius_units") != null:
 			_add_row("Field radius", _num(ability.get("radius_units")))
 		if ability.get("slow_fraction") != null:
@@ -73,10 +83,12 @@ func show_global(spell: Resource, accent: Color) -> void:
 		_add_row("Area", _num(spell.get("aoe_radius_units")))
 	if spell.get("duration") != null:
 		_add_row("Duration", _secs(spell.get("duration")) + "s")
-	if spell.get("move_speed_bonus_fraction") != null:
-		_add_row("Move speed", _signed_pct(spell.get("move_speed_bonus_fraction")))
-	if spell.get("hp_drain_fraction_per_second") != null:
-		_add_row("Health drain", "-" + _pct(spell.get("hp_drain_fraction_per_second")) + "/s")
+	if spell is GateSpell:
+		_add_row("Tribute required", _num(spell.tribute_required))
+		_add_row("Tribute per hero", _num(spell.hero_value))
+	else:
+		_add_row("Move speed", _signed_pct(spell.move_speed_bonus_fraction))
+		_add_row("Health drain", "-" + _pct(spell.hp_drain_fraction_per_second) + "/s")
 	_add_article(str(spell.get("description")), str(spell.get("lore")))
 
 

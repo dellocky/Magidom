@@ -19,4 +19,5 @@ animation = &"summon"
 glyph = "melter"
 target_mode = "ground"
 buff_duration = 1.1
+buff_duration_label = "Root"
 slow_fraction = 0.22

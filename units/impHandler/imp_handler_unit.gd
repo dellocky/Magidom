@@ -189,7 +189,7 @@ func _place_rope(parts: Array, hand: Vector3, neck: Vector3) -> void:
 		var point := hand.lerp(neck, t)
 		point.y -= sag * 4.0 * t * (1.0 - t)
 		if overseeing and whip_left > 0.0:
-			var wave := (spells[1].duration - whip_left - 0.18) / 0.30
+			var wave: float = (spells[1].whip_interval - whip_left - 0.18) / 0.30
 			point.y += sin(PI * t) * maxf(0, 1.0 - absf(t - wave) * 4.0) * 0.8
 		point.y = maxf(point.y, floor_y)
 		var segment: MeshInstance3D = parts[i]
@@ -255,9 +255,9 @@ func advance_simulation(delta: float) -> void:
 	if overseeing:
 		whip_left -= delta
 		for imp in _living_imps():
-			imp._drain_health(imp.stats.max_health * spells[1].health_cost_fraction * delta)
+			imp._drain_health(imp.stats.max_health * spells[1].imp_drain_per_second * delta)
 		if whip_left <= 0 and _spell_animation_remaining <= 0 and not _living_imps().is_empty():
-			whip_left = spells[1].duration
+			whip_left = spells[1].whip_interval
 			_play_spell_animation(&"spell2")
 			_leash_material.emission_energy_multiplier = 3.0
 			create_tween().tween_property(_leash_material, "emission_energy_multiplier", 0.8, 0.35)
@@ -345,7 +345,7 @@ func _try_translate(travel: Vector3) -> bool:
 func leash_range_units() -> float:
 	var configured := float(stats.leash_range_units)
 	var distance := configured if configured > 0.0 else DEFAULT_LEASH_RANGE_UNITS
-	return distance + (spells[1].range_units if overseeing else 0.0)
+	return distance + (spells[1].tether_bonus_units if overseeing else 0.0)
 
 
 func leash_range_metres() -> float:

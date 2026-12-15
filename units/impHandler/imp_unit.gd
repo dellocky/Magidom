@@ -130,7 +130,7 @@ func get_effective_move_speed() -> float:
 
 func set_overseer(skill: Resource) -> void:
 	overseer_speed = 1.0 + skill.move_speed_bonus_fraction if skill else 1.0
-	bolt.range_units = normal_range + (skill.radius_units if skill else 0.0)
+	bolt.range_units = normal_range + (skill.attack_reach_bonus_units if skill else 0.0)
 
 
 func _tick_buff(delta: float) -> void:

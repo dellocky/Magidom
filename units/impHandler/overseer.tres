@@ -1,17 +1,20 @@
 [gd_resource type="Resource" format=3]
 
-[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://units/impHandler/overseer_ability.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 display_name = "Overseer"
-description = "Whip the imps to double their speed and extend their tether by 240 and attack reach by 65. Each loses 4% of its health per second. Attack orders direct the pack."
+description = "Whip the imps to make them run faster and reach farther at the cost of their health. Attack orders direct the pack."
 lore = "He taught them to fear the silence between cracks."
 self_cast = true
 damage = 0.0
-range_units = 240.0
-radius_units = 65.0
+range_units = 0.0
+radius_units = 0.0
+duration = 0.0
+tether_bonus_units = 240.0
+attack_reach_bonus_units = 65.0
 move_speed_bonus_fraction = 1.0
-health_cost_fraction = 0.04
-duration = 1.4
+imp_drain_per_second = 0.04
+whip_interval = 1.4
 glyph = "whack"

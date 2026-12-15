@@ -12,4 +12,5 @@ damage = 200.0
 range_units = 0.0
 cooldown = 12.0
 self_cast = true
+duration = 0.0
 glyph = "baneling"

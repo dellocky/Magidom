@@ -153,6 +153,17 @@ func _init() -> void:
 	hud._refresh()
 	_check(not hud.is_stats_popup_open(), "popup closes")
 
+	var tooltip = hud._tooltip
+	tooltip.show_global(load("res://data/global_spells/gate_of_the_deep.tres"), Color.WHITE)
+	var rows := {}
+	for row in tooltip._rows.get_children():
+		rows[row.get_child(0).text] = row.get_child(1).text
+	_check(rows.get("Tribute required") == "20" and not rows.has("Health drain"), "gate tribute rules")
+	tooltip.show_ability(load("res://units/impHandler/flying_lantern.tres"), Color.WHITE, "E")
+	rows.clear()
+	for row in tooltip._rows.get_children():
+		rows[row.get_child(0).text] = row.get_child(1).text
+	_check(rows.get("Invulnerability") == "1.5s" and rows.get("Duration") == "30s", "lantern timers")
 	# Missing ability resources are handled safely.
 	caster.bolt = null
 	hud._refresh()

@@ -19,4 +19,5 @@ animation = &"feast"
 glyph = "whack"
 target_mode = "ground"
 buff_duration = 5
+buff_duration_label = "Bleed and reveal"
 required_upgrade = &"briar_snare"

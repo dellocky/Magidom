@@ -20,5 +20,6 @@ glyph = "baneling"
 target_mode = "vector"
 length_units = 720
 buff_duration = 3
+buff_duration_label = "Root"
 vector_endpoint = true
 required_upgrade = &"web_trap"
