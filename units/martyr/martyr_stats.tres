@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1")
 display_name = "Martyr"
+infantry = true
+light = true
 attack_damage = 35.0
 max_health = 300.0
 max_mana = 0.0

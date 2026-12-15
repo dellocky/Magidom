@@ -9,6 +9,7 @@ const FX = preload("res://effects/combat_fx.gd")
 const PauseMenu = preload("res://ui/pause_menu.gd")
 const Gate = preload("res://scripts/rts/tribute_gate.gd")
 const GateSpell = preload("res://data/global_spells/gate_spell.gd")
+const Grove = preload("res://scripts/rts/grove.gd")
 
 @export_enum("Friendly", "Enemy") var player_team: int = 0
 ## Disable to reveal the entire arena and control both teams for sandbox testing.
@@ -46,6 +47,12 @@ func _ready() -> void:
 	units = Node3D.new()
 	units.name = "Units"
 	add_child(units)
+	for side in [-1, 1]:
+		for row in [-1, 1]:
+			for column in [12, 28]:
+				var grove := Grove.new()
+				grove.position = Vector3(side * column, Units.FLOOR_Y, row * 17)
+				add_child(grove)
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
 	add_child(rig)
