@@ -7,6 +7,7 @@ extends Resource
 @export var animation: StringName = &"finger"
 @export var damage_type: StringName = &"BAM"
 @export var damage: float = 500.0
+@export var healing := 0.0
 @export var range_units: float = 600.0
 @export var mana_cost: float = 0.0
 @export var cooldown: float = 0.0
