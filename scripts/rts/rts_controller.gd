@@ -14,6 +14,9 @@ var _additive: bool = false
 var _preview: MeshInstance3D
 var _range_preview: MeshInstance3D
 var _preview_caster: Node3D
+var _spell_index := -1
+var _vector_start := Vector3.INF
+var _vector_line: MeshInstance3D
 
 
 func _ready() -> void:
@@ -21,6 +24,7 @@ func _ready() -> void:
 	hud.bolt_requested.connect(begin_targeting.bind("attack"))
 	hud.stop_requested.connect(stop_selected)
 	hud.global_spell_requested.connect(_on_global_spell_requested)
+	hud.spell_requested.connect(begin_spell)
 
 
 func _process(_delta: float) -> void:
@@ -37,6 +41,19 @@ func _process(_delta: float) -> void:
 		_preview.visible = not hud.pointer_over_ui(get_viewport().get_mouse_position())
 		if targeting == "global":
 			pass  # Faction spells have no caster or range ring; the ring follows the cursor.
+		elif _spell_index >= 0:
+			if not _can_control(_preview_caster) or _preview_caster not in selected:
+				cancel_targeting()
+				return
+			_range_preview.global_position = _preview_caster.global_position + Vector3.UP * 0.08
+			if _vector_start.is_finite():
+				var offset := _preview.global_position - _vector_start
+				offset.y = 0.0
+				_preview.global_position = _vector_start + Vector3.UP * 0.09
+				_vector_line.visible = offset.length() > 0.1 and _preview.visible
+				_vector_line.global_position = _preview.global_position + offset * 0.5
+				_vector_line.rotation.y = atan2(offset.x, offset.z)
+				_vector_line.scale.z = maxf(offset.length(), 0.01)
 		elif _can_control(_preview_caster) and _preview_caster in selected and _preview_caster.melter != null:
 			_range_preview.global_position = _preview_caster.global_position + Vector3.UP * 0.075
 			_update_ring_radius(_preview, Units.to_metres(_preview_caster.effective_melter_radius_units(0.0)))
@@ -56,7 +73,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("unit_stop"):
 			stop_selected()
 		elif event.is_action_pressed("unit_melter"):
-			begin_targeting("melter")
+			begin_spell(0)
+		elif event.keycode in [KEY_W, KEY_E, KEY_R, KEY_D]:
+			begin_spell([KEY_W, KEY_E, KEY_R, KEY_D].find(event.keycode) + 1)
 		elif event.is_action_pressed("unit_attack_move"):
 			begin_attack_move()
 		elif event.is_action_pressed("camera_focus"):
@@ -80,6 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func set_selection(units: Array) -> void:
+	if _spell_index >= 0 and _preview_caster not in units:
+		cancel_targeting()
 	for unit in selected:
 		if is_instance_valid(unit): unit.selected = false
 	selected = units.filter(func(unit): return _can_control(unit))
@@ -223,6 +244,9 @@ func begin_attack_move() -> void:
 
 
 func begin_targeting(mode: String) -> void:
+	if mode == "melter" and not selected.is_empty() and selected[0].spell_at(0) != null:
+		begin_spell(0)
+		return
 	cancel_targeting()
 	if selected.is_empty():
 		hud.play_deny()
@@ -250,6 +274,76 @@ func begin_targeting(mode: String) -> void:
 		_range_preview = FX.ring(level, Color(0.3, 0.5, 0.7, 0.35), Units.to_metres(eligible[0].melter.range_units))
 
 
+func begin_spell(index: int) -> void:
+	cancel_targeting()
+	if selected.is_empty() or not _can_control(selected[0]):
+		hud.play_deny()
+		return
+	var spell: Resource = selected[0].spell_at(index)
+	if spell == null:
+		if index == 0:
+			begin_targeting("melter")
+		else:
+			hud.play_deny()
+		return
+	for unit in selected:
+		if _can_control(unit) and unit.spell_at(index) == spell and unit.can_use_spell(index):
+			_preview_caster = unit
+			break
+	if _preview_caster == null:
+		hud.play_deny()
+		return
+	_spell_index = index
+	var mode: String = _preview_caster.spell_mode(index)
+	if mode == "self":
+		_fire_spell(_preview_caster.global_position, null)
+		cancel_targeting()
+		return
+	targeting = mode
+	hud.set_targeting(mode)
+	_preview = FX.ring(level, Color(0.6, 0.8, 1), Units.to_metres(maxf(8, spell.radius_units)))
+	_range_preview = FX.ring(level, Color(0.3, 0.5, 0.7, 0.35), Units.to_metres(spell.range_units))
+
+
+func _fire_spell(point: Vector3, target: Node3D, direction := Vector3.ZERO) -> void:
+	var accepted := false
+	var spell: Resource = _preview_caster.spell_at(_spell_index)
+	var mode: String = _preview_caster.spell_mode(_spell_index)
+	for unit in selected:
+		if _can_control(unit) and unit.spell_at(_spell_index) == spell and unit.spell_mode(_spell_index) == mode:
+			if unit.cast_spell(_spell_index, point, target, direction):
+				accepted = true
+	if accepted:
+		cancel_targeting()
+	else:
+		hud.play_deny()
+
+
+func _target_spell(screen: Vector2) -> void:
+	if not _can_control(_preview_caster):
+		cancel_targeting()
+		return
+	var hit: Variant = ground_hit(screen)
+	if hit == null:
+		return
+	if targeting == "vector":
+		if not _vector_start.is_finite():
+			var spell: Resource = _preview_caster.spell_at(_spell_index)
+			if _preview_caster.global_position.distance_to(Units.clamp_to_arena(hit)) > Units.to_metres(spell.range_units):
+				hud.play_deny()
+				return
+			_vector_start = Units.clamp_to_arena(hit)
+			_vector_line = MeshInstance3D.new()
+			_vector_line.mesh = BoxMesh.new()
+			_vector_line.mesh.size = Vector3(0.12, 0.05, 1.0)
+			level.add_child(_vector_line)
+			hud.set_targeting("direction")
+			return
+		_fire_spell(_vector_start, null, hit - _vector_start)
+	else:
+		_fire_spell(hit, pick_unit(screen) if targeting in ["enemy", "ally"] else null)
+
+
 func _on_global_spell_requested() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs == null:
@@ -273,6 +367,9 @@ func begin_global_targeting(spell: Resource) -> void:
 
 
 func _confirm_target(screen: Vector2) -> void:
+	if _spell_index >= 0:
+		_target_spell(screen)
+		return
 	if targeting == "attack_move":
 		var move_point: Variant = ground_hit(screen)
 		if move_point == null:
@@ -322,6 +419,11 @@ func stop_selected() -> void:
 
 
 func cancel_targeting() -> void:
+	_spell_index = -1
+	_vector_start = Vector3.INF
+	if is_instance_valid(_vector_line):
+		_vector_line.queue_free()
+	_vector_line = null
 	targeting = ""
 	global_spell = null
 	if is_instance_valid(_preview): _preview.queue_free()

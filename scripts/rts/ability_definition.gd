@@ -16,6 +16,8 @@ extends Resource
 @export var canDamageBuildings: bool = false
 ## Cast on self with no ground/target pick (used by the Martyr's Human Baneling).
 @export var self_cast: bool = false
+@export_enum("ground", "enemy", "ally", "vector") var target_mode: String = "ground"
+@export var required_upgrade: StringName
 ## hud_glyph.gd draw kind for the ability slot ("whack", "baneling", ...).
 @export var glyph: String = ""
 @export var radius_units: float = 50.0

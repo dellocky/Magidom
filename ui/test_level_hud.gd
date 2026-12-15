@@ -16,6 +16,9 @@ signal melter_requested()
 signal bolt_requested()
 signal stop_requested()
 signal global_spell_requested()
+signal spell_requested(index: int)
+
+const SPELL_KEYS := ["Q", "W", "E", "R", "D"]
 
 const THEME_PATH := "res://ui/main_menu_theme.tres"
 const OVERLAY_SCRIPT := "res://ui/selection_overlay.gd"
@@ -616,15 +619,13 @@ func _build_hero() -> void:
 	_melter_btn.mouse_exited.connect(_hide_tooltip)
 	_slot_row.add_child(_bolt_btn)
 	_slot_row.add_child(_melter_btn)
-	for i in 2:
-		var e: Button = SLOT_SCRIPT.new()
-		e.setup("empty", "", TEXT_DIM, true)
-		e.name = "EmptySlot%d" % (i + 1)
-		e.custom_minimum_size = Vector2(48, 48)
-		e.tooltip_text = "Empty ability slot"
-		_style_button(e, TEXT_DIM)
-		_slot_row.add_child(e)
-		_empty_slots.append(e)
+	for index in range(1, SPELL_KEYS.size()):
+		var button := _ability_slot("empty", "", GLYPH_MELTER, spell_requested.emit.bind(index))
+		button.name = "SpellSlot" + SPELL_KEYS[index]
+		button.mouse_entered.connect(_show_spell_tooltip.bind(index, button))
+		button.mouse_exited.connect(_hide_tooltip)
+		_slot_row.add_child(button)
+		_empty_slots.append(button)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(6, 0)
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -726,7 +727,7 @@ func _place_panels() -> void:
 	var gs := _global_panel.get_combined_minimum_size()
 	_place_panel(_global_panel, (vs.x - gs.x) * 0.5, m)
 	var ls := _left_panel.get_combined_minimum_size()
-	_place_panel(_left_panel, m, (vs.y - ls.y) * 0.5)
+	_place_panel(_left_panel, m, maxf(m, minf((vs.y - ls.y) * 0.5, vs.y - ls.y - _bottom.size.y - m * 2)))
 	var rs := _right_panel.get_combined_minimum_size()
 	_place_panel(_right_panel, vs.x - rs.x - m, (vs.y - rs.y) * 0.5)
 
@@ -758,14 +759,18 @@ func _apply_layout() -> void:
 	_tier = 0 if (vs.x < 720.0 or vs.y < 520.0) else (1 if (vs.x < 1000.0 or vs.y < 600.0) else 2)
 	var portrait: float = [64.0, 84.0, 104.0][_tier]
 	var slot: float = [34.0, 42.0, 48.0][_tier]
+	if _empty_slots.back().visible and vs.x < 920:
+		slot = 30.0
 	var item_slot: float = [24.0, 34.0, 40.0][_tier]
 	var bar_h: float = [12.0, 14.0, 16.0][_tier]
 	var spawn_portrait := 60 if _tier < 2 else 76
+	if _ally_roster_size > 0:
+		spawn_portrait = clampi(floori((vs.y - 180.0) / _ally_roster_size) - 32, 18, spawn_portrait)
 	for tr in _portrait_rects:
 		tr.custom_minimum_size = Vector2(spawn_portrait, spawn_portrait)
 	(_bottom.find_child("PortraitFrame", true, false).get_child(0) as Control).custom_minimum_size = Vector2(portrait, portrait)
 	for b in _spawn_buttons:
-		(b as Control).custom_minimum_size = Vector2(80 if _tier < 2 else 88, spawn_portrait + 28)
+		(b as Control).custom_minimum_size = Vector2(104, spawn_portrait + 28)
 	for b in [_bolt_btn, _melter_btn] + _empty_slots:
 		(b as Control).custom_minimum_size = Vector2(slot, slot)
 	if _global_btn is Control:
@@ -788,7 +793,7 @@ func _process(_delta: float) -> void:
 	# (covers the first frames, before containers have settled).
 	var sig := [get_viewport().get_visible_rect().size, _global_panel.get_combined_minimum_size(),
 		_left_panel.get_combined_minimum_size(), _bottom.get_combined_minimum_size(),
-		_items != null and _items.visible]
+		_items != null and _items.visible, _empty_slots.back().visible]
 	if sig != _layout_sig:
 		_layout_sig = sig
 		_apply_layout()
@@ -1055,6 +1060,33 @@ func _refresh_slot(slot: Button, units: Array, key: String) -> void:
 	slot.call("apply_state", installed > 0, ready, 0.0 if is_inf(remaining) else remaining, total)
 
 
+func _refresh_spells(units: Array) -> void:
+	var lead = units.front() if not units.is_empty() else null
+	for index in SPELL_KEYS.size():
+		var button: Button = _melter_btn if index == 0 else _empty_slots[index - 1]
+		var spell: Resource = lead.spell_at(index) if lead != null and lead.has_method("spell_at") else null
+		button.visible = index < 3 or spell != null
+		if spell == null and index == 0:
+			_refresh_slot(button, units, "melter")
+			_update_slot_glyph(button, units, "melter", "melter")
+			button.set_pressed_no_signal(_targeting == "melter")
+			continue
+		if spell == null:
+			button.setup("empty", "", TEXT_DIM)
+			button.apply_state(false, false, 0.0, 0.0)
+			button.set_pressed_no_signal(false)
+			continue
+		var ready := false
+		var remaining := INF
+		for unit in units:
+			if unit.spell_at(index) == spell:
+				ready = ready or unit.can_use_spell(index)
+				remaining = minf(remaining, unit.spell_cooldowns.get(index, 0.0))
+		button.setup(spell.glyph, SPELL_KEYS[index], GLYPH_MELTER)
+		button.apply_state(true, ready, remaining, spell.cooldown)
+		button.set_pressed_no_signal(lead.spell_active(index))
+
+
 func _refresh() -> void:
 	if _title == null:
 		return
@@ -1062,7 +1094,7 @@ func _refresh() -> void:
 
 	var has := not alive.is_empty()
 	_refresh_slot(_bolt_btn, alive, "bolt")
-	_refresh_slot(_melter_btn, alive, "melter")
+	_refresh_spells(alive)
 	_stop_btn.disabled = not has
 	_update_stats_popup()
 
@@ -1079,12 +1111,11 @@ func _refresh() -> void:
 			(_stat_values[k] as Label).text = "-"
 			(_stat_values[k] as Label).remove_theme_color_override("font_color")
 		_cast_bar.value = 0.0
-		_cast_label.text = "Click or drag to select a Hawk Rider"
+		_cast_label.text = "Click or drag to select units"
 		return
 
 	var lead = alive[0]
 	_update_slot_glyph(_bolt_btn, alive, "bolt", "bolt")
-	_update_slot_glyph(_melter_btn, alive, "melter", "melter")
 	var n := alive.size()
 	var teams := {}
 	var hp := 0.0
@@ -1169,6 +1200,9 @@ func _refresh() -> void:
 			hint = "Click an opposing unit (Esc cancels)"
 		elif _targeting == "attack_move":
 			hint = "Click ground to attack-move (Esc cancels)"
+		elif _targeting in ["ground", "vector", "direction", "enemy", "ally"]:
+			hint = {"ground": "Choose a location", "vector": "Choose a starting point",
+				"direction": "Click again to aim", "enemy": "Choose an enemy", "ally": "Choose an ally"}[_targeting]
 		_cast_label.text = hint
 
 
@@ -1267,11 +1301,26 @@ func _show_melter_tooltip() -> void:
 	var lead = _lead_unit()
 	if lead == null:
 		return
+	if lead.has_method("spell_at") and lead.spell_at(0) != null:
+		_show_spell_tooltip(0, _melter_btn)
+		return
 	var ab = lead.get("melter")
 	if ab != null:
 		var sub := " (Q, toggle)" if bool(ab.get("self_cast")) else " (Q, ground target)"
 		_tooltip.show_ability(ab, GLYPH_MELTER, sub)
 		_position_tooltip(_melter_btn)
+
+
+func _show_spell_tooltip(index: int, button: Button) -> void:
+	var lead = _lead_unit()
+	if lead == null or lead.spell_at(index) == null:
+		return
+	var spell: Resource = lead.spell_at(index)
+	var sub := "%s · %s" % [SPELL_KEYS[index], lead.spell_mode(index)]
+	if not lead.has_upgrade(spell.required_upgrade):
+		sub = "Upgrade required"
+	_tooltip.show_ability(spell, GLYPH_MELTER, sub)
+	_position_tooltip(button)
 
 
 func _show_global_tooltip() -> void:

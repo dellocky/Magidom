@@ -33,6 +33,71 @@ const ATTACK_MOVE_MIN_AGGRO_UNITS: float = 150.0
 ## Per-action clip selection (spells 1-4, auto-attack, move, idle). Null keeps
 ## the legacy clip names baked into each unit's ability resources.
 @export var animations: Animations
+@export var spells: Array[Ability] = []
+var spell_cooldowns: Dictionary[int, float] = {}
+
+
+func spell_at(index: int) -> Ability:
+	if index >= 0 and index < spells.size():
+		return spells[index]
+	return null
+
+
+func spell_mode(index: int) -> String:
+	var spell := spell_at(index)
+	return "self" if spell.self_cast else spell.target_mode
+
+
+func spell_active(_index: int) -> bool:
+	return false
+
+
+func has_upgrade(upgrade: StringName) -> bool:
+	var session := get_node_or_null("/root/GameState")
+	return upgrade == &"" or (session != null and session.has_upgrade(team, upgrade))
+
+
+func can_use_spell(index: int) -> bool:
+	var spell := spell_at(index)
+	return spell != null and accepts_orders() and has_upgrade(spell.required_upgrade) \
+		and spell_cooldowns.get(index, 0.0) <= 0.0 and mana >= spell.mana_cost
+
+
+func cast_spell(index: int, point: Vector3, target: Node3D = null, direction := Vector3.ZERO) -> bool:
+	if not can_use_spell(index) or not point.is_finite():
+		return false
+	var spell := spell_at(index)
+	var mode := spell_mode(index)
+	match mode:
+		"enemy", "ally":
+			if not is_instance_valid(target) or not target.is_alive():
+				return false
+			if (mode == "enemy" and not can_target(target)) or (mode == "ally" and target.team != team):
+				return false
+			point = target.global_position
+		"self":
+			point = global_position
+		"vector":
+			direction.y = 0.0
+			if not direction.is_finite() or direction.length_squared() < 0.01:
+				return false
+	point = Units.clamp_to_arena(point)
+	if _horizontal_distance(global_position, point) > Units.to_metres(spell.range_units) + 0.0001:
+		return false
+	if not _perform_spell(index, point, target, direction.normalized()):
+		return false
+	mana -= spell.mana_cost
+	spell_cooldowns[index] = spell.cooldown
+	return true
+
+
+func _perform_spell(_index: int, _point: Vector3, _target: Node3D, _direction: Vector3) -> bool:
+	return false
+
+
+func _tick_spells(delta: float) -> void:
+	for index in spell_cooldowns:
+		spell_cooldowns[index] = maxf(0.0, spell_cooldowns[index] - delta)
 
 var unit_name: String:
 	get: return stats.display_name

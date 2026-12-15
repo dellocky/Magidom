@@ -31,13 +31,13 @@ func show_ability(ability: Resource, accent: Color, sub: String) -> void:
 	content_add(_make_name(str(ability.get("display_name")), accent, sub))
 	_rows = _make_rows()
 	content_add(_rows)
-	if ability.get("damage") != null:
+	if ability.get("damage") != null and float(ability.get("damage")) > 0.0:
 		_add_row("Damage", _num(ability.get("damage")))
 	var cast_range := float(ability.get("range_units"))
 	if cast_range > 0.0:
 		_add_row("Cast range", _num(cast_range))
 	elif bool(ability.get("self_cast")) and float(ability.get("radius_units")) > 0.0:
-		_add_row("Blast radius", _num(ability.get("radius_units")))
+		_add_row("Radius", _num(ability.get("radius_units")))
 	if ability.get("mana_cost") != null and float(ability.get("mana_cost")) > 0.0:
 		_add_row("Mana", _num(ability.get("mana_cost")))
 	if ability.get("cooldown") != null:
@@ -101,6 +101,8 @@ func _make_name(text: String, accent: Color, sub: String) -> Control:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", 6)
 	var n := _make_label(text, 15, accent)
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.custom_minimum_size.x = 120
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(n)
 	if sub != "":
