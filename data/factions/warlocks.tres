@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/rts/faction.gd" id="1"]
 [ext_resource type="Resource" path="res://data/global_spells/warlock_frenzy.tres" id="2"]
+[ext_resource type="Resource" path="res://data/global_spells/gate_of_the_deep.tres" id="gate"]
 [ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="3"]
 [ext_resource type="PackedScene" path="res://units/martyr/martyr_unit.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://units/impHandler/imp_handler_unit.tscn" id="5"]
@@ -42,4 +43,5 @@ color = Color(0.62, 0.23, 0.78, 1)
 description = "Dark bargainers who trade vitality for speed."
 units = Array[Resource]([SubResource("1"), SubResource("2"), SubResource("3"), SubResource("succubus"), SubResource("watcher")])
 global_spell = ExtResource("2")
+secondary_global_spell = ExtResource("gate")
 upgrades = Dictionary[StringName, String]({&"black_fiend_emblem": "Imp Handler · Black Fiend Emblem (5 imps)"})

@@ -7,6 +7,8 @@ const Vision = preload("res://scripts/rts/vision_system.gd")
 const Units = preload("res://scripts/rts/game_units.gd")
 const FX = preload("res://effects/combat_fx.gd")
 const PauseMenu = preload("res://ui/pause_menu.gd")
+const Gate = preload("res://scripts/rts/tribute_gate.gd")
+const GateSpell = preload("res://data/global_spells/gate_spell.gd")
 
 @export_enum("Friendly", "Enemy") var player_team: int = 0
 ## Disable to reveal the entire arena and control both teams for sandbox testing.
@@ -128,6 +130,12 @@ func cast_global_spell(point: Vector3, spell: Resource = null) -> void:
 	if spell == null and gs != null:
 		spell = gs.current_global_spell()
 	if spell == null:
+		return
+	if spell is GateSpell:
+		var gate := Gate.new()
+		units.add_child(gate)
+		gate.global_position = Units.clamp_to_arena(point)
+		gate.setup(player_team, spell, vision_system)
 		return
 	var radius_u := float(spell.get("aoe_radius_units"))
 	var centre := Vector3(point.x, Units.FLOOR_Y + 0.05, point.z)

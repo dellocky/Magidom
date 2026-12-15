@@ -209,6 +209,12 @@ func command_at(screen: Vector2) -> void:
 	var target := pick_unit(screen)
 	var point: Variant = ground_hit(screen)
 	if point == null: return
+	for gate in get_tree().get_nodes_in_group("tribute_gates"):
+		if gate.team == selected.front().team and gate.hit_test(rig.camera, screen, point):
+			for unit in selected:
+				if _can_control(unit):
+					gate.offer(unit)
+			return
 	var movers: Array = []
 	var accepted: int = 0
 	for unit in selected:

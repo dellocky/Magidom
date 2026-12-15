@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://data/global_spells/gate_spell.gd" id="1"]
+[ext_resource type="PackedScene" path="res://units/abyssalColossus/abyssal_colossus_unit.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Gate of the Deep"
+key = "2"
+icon_kind = "baneling"
+description = "Right-click the gate to offer allies. Enemies dying in its shadows or forced across its mouth count too. Heroes count for ten. At twenty offerings the Colossus begins a twenty-second crossing. Each further tribute cuts a second."
+lore = "The first nineteen voices call to it. The twentieth tells it where to put its hands."
+mana_cost = 350.0
+cooldown = 90.0
+aoe_radius_units = 260.0
+mouth_radius_units = 42.0
+duration = 20.0
+tribute_required = 20
+hero_value = 10
+seconds_per_tribute = 1.0
+summon = ExtResource("2")
