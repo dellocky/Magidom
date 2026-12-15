@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/fireBomber/fire_attack.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Cinder Lance"
+description = "Launch burning darts that hit flying units much harder than ground troops."
+lore = "The first lesson is to keep your eyes open in the updraft."
+range_units = 365
+mana_cost = 0
+cooldown = 1.15
+damage = 58
+damage_type = &"fire"
+radius_units = 0
+duration = 0
+release_time = 0.32
+animation = &"attack"
+glyph = "bolt"
+target_mode = "enemy"
+ground_damage = 15

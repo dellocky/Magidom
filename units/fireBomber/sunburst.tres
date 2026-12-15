@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/fireBomber/fire_attack.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Sunburst"
+description = "Spend 12 mana per attack. Striking a flier ignites nearby air units. Firestorm widens the burst."
+lore = "His scars mark the places the phoenix held on."
+range_units = 0
+mana_cost = 0
+cooldown = 0
+damage = 34
+damage_type = &"fire"
+radius_units = 95
+duration = 0
+release_time = 0.32
+animation = &"reap"
+glyph = "baneling"
+self_cast = true
+mana_per_attack = 12
+upgraded_radius_units = 145
