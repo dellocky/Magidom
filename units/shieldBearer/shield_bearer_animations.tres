@@ -1,0 +1,51 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_animations.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rts/unit_animation_choice.gd" id="2"]
+[ext_resource type="PackedScene" path="res://units/shieldBearer/shield_bearer.glb" id="3"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"idle"
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"move"
+
+[sub_resource type="Resource" id="auto_attack"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"attack"
+
+[sub_resource type="Resource" id="spell1"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"reap"
+
+[sub_resource type="Resource" id="spell2"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"feast"
+
+[sub_resource type="Resource" id="spell3"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"summon"
+
+[sub_resource type="Resource" id="spell4"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "reap", "feast", "summon", "ascend", "death")
+animation = &"ascend"
+
+[resource]
+script = ExtResource("1")
+animation_source = ExtResource("3")
+idle = SubResource("idle")
+move = SubResource("move")
+auto_attack = SubResource("auto_attack")
+spell1 = SubResource("spell1")
+spell2 = SubResource("spell2")
+spell3 = SubResource("spell3")
+spell4 = SubResource("spell4")

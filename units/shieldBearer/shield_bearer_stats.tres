@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Shield Bearer"
+move_speed = 83
+max_health = 580
+max_mana = 310
+vision_range = 520
+attack_damage = 29

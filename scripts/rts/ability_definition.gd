@@ -22,6 +22,7 @@ extends Resource
 @export var glyph: String = ""
 @export var radius_units: float = 50.0
 @export var length_units: float = 0.0
+@export_range(0.0, 1.0) var damage_reduction := 0.0
 @export var growth_per_second: float = 0.25
 @export var maximum_radius_bonus: float = 5.0
 
