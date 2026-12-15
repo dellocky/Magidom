@@ -179,5 +179,7 @@ func _init() -> void:
 	caster.free()
 	ally.free()
 	hud.set_selection([caster])  # freed unit must not crash
+	if hud._deny_player.playing:
+		await hud._deny_player.finished
 	print("hud layout failures: ", _fail)
 	quit(1 if _fail > 0 else 0)
