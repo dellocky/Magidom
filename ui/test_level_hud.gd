@@ -15,7 +15,7 @@ signal spawn_requested(team: int, unit_index: int)
 signal melter_requested()
 signal bolt_requested()
 signal stop_requested()
-signal global_spell_requested()
+signal global_spell_requested(slot: int)
 signal spell_requested(index: int)
 
 const SPELL_KEYS := ["Q", "W", "E", "R", "D"]
@@ -72,6 +72,7 @@ var _right_panel: PanelContainer
 var _bottom: PanelContainer  # HeroPanel
 var _global_panel: PanelContainer
 var _global_btn: Button
+var _secondary_global: Button
 var _global_spell_label: Label
 var _global_mana_bar: ColorRect
 var _global_mana_mat: ShaderMaterial
@@ -335,7 +336,6 @@ func _build_global_bar() -> void:
 	v.add_theme_constant_override("separation", 4)
 	_global_panel.add_child(v)
 
-	# Faction global spell hotbar (single slot; grows as factions gain spells).
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	v.add_child(row)
@@ -343,6 +343,10 @@ func _build_global_bar() -> void:
 	_global_btn.name = "GlobalSpellSlot"
 	_global_btn.tooltip_text = ""
 	row.add_child(_global_btn)
+	_secondary_global = _ability_slot("baneling", "2", GLYPH_MELTER, _on_global_pressed.bind(1))
+	_secondary_global.mouse_entered.connect(_show_global_tooltip.bind(1))
+	_secondary_global.mouse_exited.connect(_hide_tooltip)
+	row.add_child(_secondary_global)
 	_global_spell_label = _label("No global spell", 12, TEXT_DIM)
 	_global_spell_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_global_spell_label.clip_text = true
@@ -775,6 +779,7 @@ func _apply_layout() -> void:
 		(b as Control).custom_minimum_size = Vector2(slot, slot)
 	if _global_btn is Control:
 		_global_btn.custom_minimum_size = Vector2(slot, slot)
+		_secondary_global.custom_minimum_size = Vector2(slot, slot)
 	_stop_btn.custom_minimum_size = Vector2(slot - 2.0 if _tier == 0 else 46.0, slot)
 	for bar in _bars:
 		bar.custom_minimum_size.y = bar_h if bar != _cast_bar else maxf(bar_h - 4.0, 10.0)
@@ -1222,8 +1227,8 @@ func _on_stop_pressed() -> void:
 
 # ------------------------------------------------------------ global spell bar
 
-func _on_global_pressed() -> void:
-	global_spell_requested.emit()
+func _on_global_pressed(slot := 0) -> void:
+	global_spell_requested.emit(slot)
 	_global_btn.set_pressed_no_signal(_targeting == "global")
 
 
@@ -1258,6 +1263,10 @@ func _refresh_global() -> void:
 		_money_label.text = "Money 0"
 		return
 	var spell: Resource = gs.current_global_spell()
+	var second: Resource = gs.current_global_spell(1)
+	_secondary_global.visible = second != null
+	if second != null:
+		_secondary_global.apply_state(true, gs.can_cast_global(1), gs.secondary_cooldown_remaining, second.cooldown)
 	if spell == null:
 		_global_btn.apply_state(false, false, 0.0, 0.0)
 		_global_spell_label.text = "No global spell"
@@ -1323,15 +1332,15 @@ func _show_spell_tooltip(index: int, button: Button) -> void:
 	_position_tooltip(button)
 
 
-func _show_global_tooltip() -> void:
+func _show_global_tooltip(slot := 0) -> void:
 	var gs := _state_node()
 	if gs == null:
 		return
-	var spell: Resource = gs.current_global_spell()
+	var spell: Resource = gs.current_global_spell(slot)
 	if spell == null:
 		return
 	_tooltip.show_global(spell, GLYPH_MANA)
-	_position_tooltip(_global_btn)
+	_position_tooltip(_global_btn if slot == 0 else _secondary_global)
 
 
 func _hide_tooltip() -> void:

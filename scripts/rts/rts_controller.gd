@@ -72,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action_pressed("unit_stop"):
 			stop_selected()
+		elif event.keycode in [KEY_1, KEY_2]:
+			_on_global_spell_requested(event.keycode - KEY_1)
 		elif event.is_action_pressed("unit_melter"):
 			begin_spell(0)
 		elif event.keycode in [KEY_W, KEY_E, KEY_R, KEY_D]:
@@ -344,12 +346,12 @@ func _target_spell(screen: Vector2) -> void:
 		_fire_spell(hit, pick_unit(screen) if targeting in ["enemy", "ally"] else null)
 
 
-func _on_global_spell_requested() -> void:
+func _on_global_spell_requested(slot := 0) -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs == null:
 		hud.play_deny()
 		return
-	var spell: Resource = gs.current_global_spell()
+	var spell: Resource = gs.current_global_spell(slot)
 	if spell == null:
 		hud.play_deny()
 		return
@@ -389,8 +391,9 @@ func _confirm_target(screen: Vector2) -> void:
 		if point == null:
 			return
 		var gs := get_node_or_null("/root/GameState")
-		if gs != null and gs.cast_global():
-			level.cast_global_spell(point)
+		var slot := 0 if gs != null and global_spell == gs.current_global_spell() else 1
+		if gs != null and global_spell == gs.current_global_spell(slot) and gs.cast_global(slot):
+			level.cast_global_spell(point, global_spell)
 			cancel_targeting()
 		else:
 			hud.play_deny()

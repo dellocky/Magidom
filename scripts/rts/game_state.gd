@@ -25,6 +25,7 @@ var money: int = 0
 var infinite_mana: bool = false
 var infinite_money: bool = false
 var global_cooldown_remaining: float = 0.0
+var secondary_cooldown_remaining := 0.0
 var _research: Dictionary = {}
 
 
@@ -48,6 +49,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	secondary_cooldown_remaining = maxf(0.0, secondary_cooldown_remaining - delta)
 	if global_cooldown_remaining > 0.0:
 		global_cooldown_remaining = maxf(0.0, global_cooldown_remaining - delta)
 
@@ -129,26 +131,29 @@ func set_infinite_money(enabled: bool) -> void:
 
 # ------------------------------------------------------------------ global spell
 
-func current_global_spell() -> Resource:
+func current_global_spell(slot := 0) -> Resource:
 	if faction == null:
 		return null
-	return faction.get("global_spell")
+	return faction.global_spell if slot == 0 else faction.secondary_global_spell
 
 
-func can_cast_global() -> bool:
-	var spell: Resource = current_global_spell()
+func can_cast_global(slot := 0) -> bool:
+	var spell: Resource = current_global_spell(slot)
 	if spell == null:
 		return false
-	if global_cooldown_remaining > 0.0:
+	if (global_cooldown_remaining if slot == 0 else secondary_cooldown_remaining) > 0.0:
 		return false
 	return has_mana(float(spell.get("mana_cost")))
 
 
-func cast_global() -> bool:
-	var spell: Resource = current_global_spell()
-	if spell == null or not can_cast_global():
+func cast_global(slot := 0) -> bool:
+	var spell: Resource = current_global_spell(slot)
+	if spell == null or not can_cast_global(slot):
 		return false
 	spend_mana(float(spell.get("mana_cost")))
-	global_cooldown_remaining = float(spell.get("cooldown"))
+	if slot == 0:
+		global_cooldown_remaining = spell.cooldown
+	else:
+		secondary_cooldown_remaining = spell.cooldown
 	global_cast_began.emit()
 	return true

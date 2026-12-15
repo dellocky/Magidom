@@ -12,3 +12,4 @@ extends Resource
 @export var upgrades: Dictionary[StringName, String] = {}
 ## Player global spell for this faction. Null while the faction has none yet.
 @export var global_spell: Resource
+@export var secondary_global_spell: Resource

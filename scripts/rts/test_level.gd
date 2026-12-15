@@ -123,9 +123,10 @@ func spawn_unit(team: int, unit_index: int = 0) -> Node3D:
 	return unit
 
 
-func cast_global_spell(point: Vector3) -> void:
+func cast_global_spell(point: Vector3, spell: Resource = null) -> void:
 	var gs := get_node_or_null("/root/GameState")
-	var spell: Resource = gs.current_global_spell() if gs != null else null
+	if spell == null and gs != null:
+		spell = gs.current_global_spell()
 	if spell == null:
 		return
 	var radius_u := float(spell.get("aoe_radius_units"))
