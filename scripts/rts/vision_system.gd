@@ -48,8 +48,16 @@ func controls(unit: Node3D) -> bool:
 	return is_instance_valid(unit) and unit.is_alive() and not unit.is_in_group("uncontrollable") and (not fog_enabled or unit.team == player_team)
 
 
+func _detected(team: int, point: Vector3) -> bool:
+	for scan in get_tree().get_nodes_in_group("revelations"):
+		var offset: Vector3 = scan.global_position - point
+		if scan.team == team and Vector2(offset.x, offset.z).length() <= scan.radius:
+			return true
+	return false
+
+
 func can_see_point(team: int, point: Vector3) -> bool:
-	if not fog_enabled:
+	if not fog_enabled or _detected(team, point):
 		return true
 	var p := Vector2(point.x, point.z)
 	var fields := get_tree().get_nodes_in_group("sight_fields")
@@ -77,7 +85,7 @@ func can_see_unit(team: int, unit: Node3D) -> bool:
 		return false
 	if not fog_enabled or unit.team == team:
 		return true
-	if unit.status_time.has(&"revealed"):
+	if unit.status_time.has(&"revealed") or _detected(team, unit.global_position):
 		return true
 	return not unit.status_time.has(&"invisible") and can_see_point(team, unit.global_position)
 
@@ -125,6 +133,9 @@ func refresh_mask() -> void:
 	_current.fill(Color.BLACK)
 	# Debug reveal does not permanently explore the map.
 	if fog_enabled:
+		for scan in get_tree().get_nodes_in_group("revelations"):
+			if scan.team == player_team:
+				_paint_sight(scan.global_position, scan.radius, [])
 		var fields := get_tree().get_nodes_in_group("sight_fields")
 		for source in living_units():
 			if source.is_alive() and source.team == player_team:
