@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Farmer’s Reap"
+description = "Throw the sickle through enemies. On its return, pull every enemy struck and apply two Feeding stacks."
+lore = "He never asks who sowed the field."
+range_units = 460
+mana_cost = 55
+cooldown = 8
+damage = 48
+damage_type = &"physical"
+radius_units = 34
+duration = 0.9
+release_time = 0.32
+animation = &"reap"
+glyph = "whack"
+target_mode = "ground"
+feeding = 2

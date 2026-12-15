@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Raven Caller"
+move_speed = 98
+max_health = 1150
+max_mana = 600
+vision_range = 650
+attack_damage = 49
+hero = true

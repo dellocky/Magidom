@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Feast of the Murder"
+description = "Consume Feeding for extra physical damage and heal for half the damage dealt. Kills spread the consumed stacks. In flight, feast on an area."
+lore = "At the first black feather the gravekeepers lay down their spades."
+range_units = 370
+mana_cost = 65
+cooldown = 6
+damage = 60
+damage_type = &"physical"
+radius_units = 105
+duration = 0
+release_time = 0.32
+animation = &"feast"
+glyph = "whack"
+target_mode = "enemy"
+per_stack = 32
+heal_fraction = 0.5
+spread_radius = 155

@@ -1083,7 +1083,7 @@ func _refresh_spells(units: Array) -> void:
 				ready = ready or unit.can_use_spell(index)
 				remaining = minf(remaining, unit.spell_cooldowns.get(index, 0.0))
 		button.setup(spell.glyph, SPELL_KEYS[index], GLYPH_MELTER)
-		button.apply_state(true, ready, remaining, spell.cooldown)
+		button.apply_state(true, ready, 0.0 if ready else remaining, spell.cooldown)
 		button.set_pressed_no_signal(lead.spell_active(index))
 
 

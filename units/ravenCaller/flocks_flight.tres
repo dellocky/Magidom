@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Flock’s Flight"
+description = "Grow wings and take flight. With Raven’s Call active, Reap suspends its victims in the air."
+lore = "When he spreads his arms, the sun goes out."
+range_units = 0
+mana_cost = 105
+cooldown = 48
+damage = 0
+damage_type = &"physical"
+radius_units = 0
+duration = 15
+release_time = 0.32
+animation = &"ascend"
+glyph = "baneling"
+self_cast = true
+buff_duration = 1.35

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://units/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Carrion’s Pursuit"
+description = "Feeding enlarges this swarm. It marks enemies, obscures sight and spoils attacks. Deaths extend it and bank Feeding. In flight, recast to rush in, carry the swarm and trap foes."
+lore = "One bird saw a corpse. A hundred saw a kingdom."
+range_units = 440
+mana_cost = 85
+cooldown = 16
+damage = 0
+damage_type = &"physical"
+radius_units = 114
+duration = 7
+release_time = 0.32
+animation = &"summon"
+glyph = "melter"
+target_mode = "ground"
+interval = 1.0
+per_stack = 5
+miss_fraction = 0.4
+inner_sight = 55
+bank_duration = 6
+extension = 1.5
+confinement = 2.5
+travel_speed = 850

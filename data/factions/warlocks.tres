@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="3"]
 [ext_resource type="PackedScene" path="res://units/martyr/martyr_unit.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://units/impHandler/imp_handler_unit.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://units/ravenCaller/raven_caller_unit.tscn" id="6"]
 
 [sub_resource type="Resource" id="1"]
 script = ExtResource("3")
@@ -16,12 +17,17 @@ script = ExtResource("3")
 unit_scene = ExtResource("5")
 display_name = "Imp Handler"
 
+[sub_resource type="Resource" id="3"]
+script = ExtResource("3")
+unit_scene = ExtResource("6")
+display_name = "Raven Caller"
+
 [resource]
 script = ExtResource("1")
 id = &"warlocks"
 display_name = "Warlocks"
 color = Color(0.62, 0.23, 0.78, 1)
 description = "Dark bargainers who trade vitality for speed."
-units = Array[Resource]([SubResource("1"), SubResource("2")])
+units = Array[Resource]([SubResource("1"), SubResource("2"), SubResource("3")])
 global_spell = ExtResource("2")
 upgrades = Dictionary[StringName, String]({&"black_fiend_emblem": "Imp Handler · Black Fiend Emblem (5 imps)"})
