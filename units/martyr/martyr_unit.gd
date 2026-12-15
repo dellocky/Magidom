@@ -79,7 +79,7 @@ func _set_state(next: State) -> void:
 
 ## Basic attacks never lock out a new command, unlike the Hawk Rider's spells.
 func accepts_orders() -> bool:
-	return is_alive()
+	return is_alive() and not incapacitated()
 
 
 func issue_stop() -> bool:
@@ -141,6 +141,7 @@ func _refresh_move_animation() -> void:
 func advance_simulation(delta: float) -> void:
 	if not is_alive() or delta <= 0.0:
 		return
+	_tick_effects(delta)
 	bolt_cooldown_remaining = maxf(0.0, bolt_cooldown_remaining - delta)
 	melter_cooldown_remaining = maxf(0.0, melter_cooldown_remaining - delta)
 	if frenzy_remaining > 0.0:
@@ -150,6 +151,8 @@ func advance_simulation(delta: float) -> void:
 		if frenzy_remaining <= 0.0:
 			frenzy_move_bonus = 0.0
 			frenzy_drain_fraction = 0.0
+	if incapacitated() or not is_alive():
+		return
 	if baneling_armed:
 		_check_baneling_contact()
 		if not is_alive():
@@ -208,7 +211,7 @@ func _release_whack() -> void:
 	_released = true
 	release_count += 1
 	if can_target(attack_target):
-		attack_target.receive_damage(self, bolt.damage, bolt.damage_type, {"canDamageBuildings": bolt.canDamageBuildings})
+		attack_target.receive_damage(self, bolt.damage, bolt.damage_type, {"canDamageBuildings": bolt.canDamageBuildings, "attack": true})
 	bolt_released.emit()
 
 
@@ -226,7 +229,7 @@ func _move_toward_plain(point: Vector3, delta: float) -> bool:
 	if offset.length() < 0.12:
 		return true
 	var direction := offset.normalized()
-	global_position = Units.clamp_to_arena(global_position + direction * minf(Units.to_metres(get_effective_move_speed()) * delta, offset.length()))
+	global_position = resolve_motion(global_position + direction * minf(Units.to_metres(get_effective_move_speed()) * delta, offset.length()))
 	_face(global_position + direction, minf(delta * 10.0, 1.0))
 	return false
 

@@ -221,6 +221,9 @@ func advance_simulation(delta: float) -> void:
 		return
 	melter_cooldown_remaining = maxf(0.0, melter_cooldown_remaining - delta)
 	_tick_frenzy(delta)
+	_tick_effects(delta)
+	if incapacitated() or not is_alive():
+		return
 	_prune_imps()
 	# Imps have already run this physics step (see PHYSICS_PRIORITY).
 	var drag := _imp_average_velocity()
@@ -273,7 +276,7 @@ func _apply_drag(motion: Vector3) -> void:
 	motion.y = 0.0
 	if motion.length_squared() < 1e-10:
 		return
-	global_position = Units.clamp_to_arena(global_position + motion)
+	global_position = resolve_motion(global_position + motion)
 
 
 ## The handler's own speed; drag is applied separately at the imps' speed.
@@ -298,7 +301,7 @@ func _try_translate(travel: Vector3) -> bool:
 	var candidate := Units.clamp_to_arena(global_position + travel)
 	if not _leash_allows(candidate):
 		return false
-	global_position = candidate
+	global_position = resolve_motion(candidate)
 	return true
 
 

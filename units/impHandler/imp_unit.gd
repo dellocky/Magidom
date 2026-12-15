@@ -98,7 +98,7 @@ func _clamp_to_leash() -> void:
 	if offset.length_squared() <= limit * limit:
 		return
 	var direction := offset.normalized()
-	global_position = Units.clamp_to_arena(handler.global_position + direction * limit)
+	global_position = resolve_motion(handler.global_position + direction * limit)
 
 
 # ----------------------------------------------------------------- power-ups
@@ -150,6 +150,10 @@ func advance_simulation(delta: float) -> void:
 	bolt_cooldown_remaining = maxf(0.0, bolt_cooldown_remaining - delta)
 	_tick_buff(delta)
 	_tick_frenzy(delta)
+	_tick_effects(delta)
+	if incapacitated() or not is_alive():
+		frame_velocity = Vector3.ZERO
+		return
 	match state:
 		State.IDLE:
 			_acquire_timer -= delta
@@ -267,7 +271,7 @@ func _release_claw() -> void:
 	release_count += 1
 	if can_target(attack_target):
 		attack_target.receive_damage(self, bolt.damage, bolt.damage_type,
-			{"canDamageBuildings": bolt.canDamageBuildings})
+			{"canDamageBuildings": bolt.canDamageBuildings, "attack": true})
 	bolt_released.emit()
 
 
@@ -290,7 +294,7 @@ func _move_toward(point: Vector3, delta: float) -> bool:
 			avoidance += away / separation * (1.0 - separation / SEPARATION_METRES)
 	var travel := (direction + avoidance * 0.8).normalized()
 	var speed := Units.to_metres(get_effective_move_speed())
-	global_position = Units.clamp_to_arena(
+	global_position = resolve_motion(
 		global_position + travel * minf(speed * delta, offset.length()))
 	_face(global_position + travel, minf(delta * 10.0, 1.0))
 	return false
@@ -300,7 +304,7 @@ func _move_toward(point: Vector3, delta: float) -> bool:
 
 ## Imps can be retargeted mid-swing; claws are cheap.
 func accepts_orders() -> bool:
-	return is_alive()
+	return is_alive() and not incapacitated()
 
 
 func issue_attack(target: Node3D) -> bool:

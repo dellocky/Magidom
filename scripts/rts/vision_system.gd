@@ -52,21 +52,34 @@ func can_see_point(team: int, point: Vector3) -> bool:
 	if not fog_enabled:
 		return true
 	var p := Vector2(point.x, point.z)
+	var fields := get_tree().get_nodes_in_group("sight_fields")
 	for source in living_units():
 		if not source.is_alive() or source.team != team:
 			continue
 		var radius := Units.to_metres(maxf(source.stats.vision_range, 0.0))
 		if radius <= 0.0:
 			continue
-		if p.distance_squared_to(Vector2(source.global_position.x, source.global_position.z)) <= radius * radius:
+		var origin := Vector2(source.global_position.x, source.global_position.z)
+		if p.distance_squared_to(origin) <= radius * radius and _clear_sight(fields, team, origin, p):
 			return true
 	return false
+
+
+func _clear_sight(fields: Array[Node], team: int, origin: Vector2, point: Vector2) -> bool:
+	for field in fields:
+		if field.blocks_sight(team, origin, point):
+			return false
+	return true
 
 
 func can_see_unit(team: int, unit: Node3D) -> bool:
 	if not is_instance_valid(unit):
 		return false
-	return not fog_enabled or unit.team == team or can_see_point(team, unit.global_position)
+	if not fog_enabled or unit.team == team:
+		return true
+	if unit.status_time.has(&"revealed"):
+		return true
+	return not unit.status_time.has(&"invisible") and can_see_point(team, unit.global_position)
 
 
 func world_to_uv(point: Vector3) -> Vector2:
@@ -112,9 +125,10 @@ func refresh_mask() -> void:
 	_current.fill(Color.BLACK)
 	# Debug reveal does not permanently explore the map.
 	if fog_enabled:
+		var fields := get_tree().get_nodes_in_group("sight_fields")
 		for source in living_units():
 			if source.is_alive() and source.team == player_team:
-				_paint_sight(source.global_position, Units.to_metres(maxf(source.stats.vision_range, 0.0)))
+				_paint_sight(source.global_position, Units.to_metres(maxf(source.stats.vision_range, 0.0)), fields)
 	for y in MASK_SIZE:
 		for x in MASK_SIZE:
 			var now := _current.get_pixel(x, y).r
@@ -126,7 +140,7 @@ func refresh_mask() -> void:
 	refreshed.emit()
 
 
-func _paint_sight(point: Vector3, radius: float) -> void:
+func _paint_sight(point: Vector3, radius: float, fields: Array[Node]) -> void:
 	if radius <= 0.0:
 		return
 	var center := Vector2(point.x, point.z)
@@ -138,5 +152,10 @@ func _paint_sight(point: Vector3, radius: float) -> void:
 		var half_width := sqrt(maxf(radius * radius - dy * dy, 0.0))
 		var first_x := maxi(0, ceili((center.x - half_width - map_bounds.position.x) / cell.x - 0.5))
 		var last_x := mini(MASK_SIZE - 1, floori((center.x + half_width - map_bounds.position.x) / cell.x - 0.5))
-		if last_x >= first_x:
+		if not fields.is_empty():
+			for column in range(first_x, last_x + 1):
+				var sample := map_bounds.position + Vector2(column + 0.5, y + 0.5) * cell
+				if _clear_sight(fields, player_team, center, sample):
+					_current.set_pixel(column, y, Color.WHITE)
+		elif last_x >= first_x:
 			_current.fill_rect(Rect2i(first_x, y, last_x - first_x + 1, 1), Color.WHITE)

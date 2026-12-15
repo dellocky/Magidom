@@ -35,6 +35,47 @@ const ATTACK_MOVE_MIN_AGGRO_UNITS: float = 150.0
 @export var animations: Animations
 @export var spells: Array[Ability] = []
 var spell_cooldowns: Dictionary[int, float] = {}
+var status_time: Dictionary[StringName, float] = {}
+var status_strength: Dictionary[StringName, float] = {}
+
+
+func apply_status(kind: StringName, seconds: float, strength := 1.0) -> void:
+	if not is_alive() or seconds <= 0.0:
+		return
+	status_time[kind] = maxf(seconds, status_time.get(kind, 0.0))
+	status_strength[kind] = maxf(strength, status_strength.get(kind, 0.0))
+
+
+func clear_status(kind: StringName) -> void:
+	status_time.erase(kind)
+	status_strength.erase(kind)
+
+
+func incapacitated() -> bool:
+	return status_time.has(&"stun") or status_time.has(&"sleep") or status_time.has(&"encased")
+
+
+func _tick_effects(delta: float) -> void:
+	_tick_spells(delta)
+	for kind in status_time.keys():
+		status_time[kind] -= delta
+		if status_time[kind] <= 0.0:
+			clear_status(kind)
+
+
+func heal(amount: float) -> float:
+	if not is_alive() or amount <= 0.0:
+		return 0.0
+	var restored := minf(stats.max_health - health, amount)
+	health += restored
+	return restored
+
+
+func resolve_motion(point: Vector3) -> Vector3:
+	var finish := Units.clamp_to_arena(point)
+	for field in get_tree().get_nodes_in_group("movement_fields"):
+		finish = field.limit_motion(self, global_position, finish)
+	return finish
 
 
 func spell_at(index: int) -> Ability:
@@ -218,7 +259,7 @@ func is_alive() -> bool:
 
 
 func accepts_orders() -> bool:
-	return is_alive() and state != State.BOLT and state != State.CHANNEL
+	return is_alive() and not incapacitated() and state != State.BOLT and state != State.CHANNEL
 
 
 func can_cast_bolt() -> bool:
@@ -235,7 +276,7 @@ func is_opponent(other: Variant) -> bool:
 
 ## Hostile AND currently visible to this unit's side (when fog applies).
 func can_target(other: Variant) -> bool:
-	return is_opponent(other) and _has_sight_of(other)
+	return is_opponent(other) and not other.status_time.has(&"invulnerable") and _has_sight_of(other)
 
 
 func _fog_active() -> bool:
@@ -294,7 +335,7 @@ func is_fog_hidden() -> bool:
 
 ## Strongest slow among opposing active Melter fields covering this unit.
 func get_move_slow_fraction() -> float:
-	var slow: float = 0.0
+	var slow: float = status_strength.get(&"slow", 0.0)
 	if not is_alive():
 		return 0.0
 	for other: Node3D in get_tree().get_nodes_in_group("rts_units"):
@@ -311,6 +352,8 @@ func get_move_slow_fraction() -> float:
 ## Units per second, including slows and the frenzy move bonus. Movement and the
 ## HUD both use this.
 func get_effective_move_speed() -> float:
+	if incapacitated() or status_time.has(&"root"):
+		return 0.0
 	return stats.move_speed * (1.0 - get_move_slow_fraction()) * (1.0 + frenzy_move_bonus)
 
 
@@ -390,6 +433,7 @@ func apply_forced_movement(source: Node3D, point: Vector3) -> bool:
 		return false
 	global_position = finish
 	forced_moved.emit(source, start, finish)
+	get_tree().call_group("displacement_observers", "unit_displaced", self, start, finish)
 	return true
 
 
@@ -443,7 +487,16 @@ func issue_cast_melter(point: Vector3) -> bool:
 func receive_damage(source: Node3D, amount: float, damage_type: StringName, flags: Dictionary = {}) -> float:
 	if not is_alive() or not is_instance_valid(source) or source.team == team or amount <= 0.0:
 		return 0.0
-	# Armor is recorded for future physical damage rules; BAM is exactly the spell's damage.
+	if status_time.has(&"invulnerable") or (damage_type == &"physical" and status_time.has(&"encased")):
+		return 0.0
+	if flags.get("attack", false) and randf() < source.status_strength.get(&"miss", 0.0):
+		return 0.0
+	if flags.get("ranged", false) or flags.get("projectile", false):
+		if status_time.has(&"dodge") and flags.get("attack", false):
+			return 0.0
+		for shield in get_tree().get_nodes_in_group("ranged_shields"):
+			amount *= shield.damage_multiplier(source.global_position, global_position)
+	clear_status(&"sleep")
 	var applied := minf(health, amount)
 	health -= applied
 	last_damage = {"amount": applied, "type": damage_type, "flags": flags.duplicate()}
@@ -456,6 +509,7 @@ func receive_damage(source: Node3D, amount: float, damage_type: StringName, flag
 func _die() -> void:
 	_set_state(State.DEAD)
 	remove_from_group("rts_units")
+	get_tree().call_group("death_observers", "unit_died", self)
 	selected = false
 	$PickBody/CollisionShape3D.set_deferred("disabled", true)
 	died.emit(self)
@@ -481,6 +535,7 @@ func _physics_process(delta: float) -> void:
 func advance_simulation(delta: float) -> void:
 	if not is_alive() or delta <= 0.0:
 		return
+	_tick_effects(delta)
 	bolt_cooldown_remaining = maxf(0.0, bolt_cooldown_remaining - delta)
 	melter_cooldown_remaining = maxf(0.0, melter_cooldown_remaining - delta)
 	if frenzy_remaining > 0.0:
@@ -490,6 +545,8 @@ func advance_simulation(delta: float) -> void:
 		if frenzy_remaining <= 0.0:
 			frenzy_move_bonus = 0.0
 			frenzy_drain_fraction = 0.0
+	if incapacitated() or not is_alive():
+		return
 	match state:
 		State.MOVING:
 			var engaged := false
@@ -537,7 +594,7 @@ func advance_simulation(delta: float) -> void:
 		_flap_phase += animation_delta
 		if _flap_phase >= period:
 			_flap_phase = fmod(_flap_phase, period)
-			if effects_enabled and not _fog_hidden:
+			if effects_enabled and not _fog_hidden and is_instance_valid(_flap_sound):
 				_flap_sound.play()
 
 
@@ -546,7 +603,7 @@ func _release_bolt() -> void:
 	release_count += 1
 	_charge_sound.stop()
 	if can_target(attack_target):
-		attack_target.receive_damage(self, bolt.damage, bolt.damage_type, {"canDamageBuildings": bolt.canDamageBuildings})
+		attack_target.receive_damage(self, bolt.damage, bolt.damage_type, {"canDamageBuildings": bolt.canDamageBuildings, "attack": true, "ranged": true})
 	bolt_released.emit()
 
 
@@ -741,7 +798,7 @@ func _move_toward(point: Vector3, delta: float) -> bool:
 		if separation > 0.001 and separation < 2.6:
 			avoidance += away / separation * (1.0 - separation / 2.6)
 	var travel := (direction + avoidance * 0.8).normalized()
-	global_position = Units.clamp_to_arena(global_position + travel * minf(Units.to_metres(get_effective_move_speed()) * delta, offset.length()))
+	global_position = resolve_motion(global_position + travel * minf(Units.to_metres(get_effective_move_speed()) * delta, offset.length()))
 	_face(global_position + travel, minf(delta * 10.0, 1.0))
 	return false
 

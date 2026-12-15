@@ -4,4 +4,5 @@
 
 [resource]
 script = ExtResource("1")
+airborne = true
 move_speed = 80.0

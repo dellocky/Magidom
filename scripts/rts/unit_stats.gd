@@ -1,6 +1,10 @@
 extends Resource
 
 @export var display_name: String = "Hawk Rider"
+@export var hero := false
+@export var airborne := false
+@export var infantry := false
+@export var light := false
 @export var move_speed: float = 100.0
 @export var attack_damage: float = 999.0
 @export var armor: float = 1.0
