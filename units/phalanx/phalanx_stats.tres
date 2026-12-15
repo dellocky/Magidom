@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Phalanx"
+move_speed = 91
+max_health = 640
+max_mana = 100
+vision_range = 475
+attack_damage = 45
+infantry = true
