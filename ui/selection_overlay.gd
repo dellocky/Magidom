@@ -42,7 +42,10 @@ func _draw_unit_bars() -> void:
 			continue
 		if is_instance_valid(vision_system) and not vision_system.can_see_unit(vision_system.player_team, u):
 			continue
+		var visual := u.get_node_or_null("Visual") as Node3D
 		var world: Vector3 = u.global_position + ANCHOR_OFFSET
+		if visual != null:
+			world = visual.global_position + Vector3.UP * maxf(2.6, visual.scale.y * 3.6)
 		if cam.is_position_behind(world):
 			continue
 		var p: Vector2 = cam.unproject_position(world)
@@ -60,7 +63,7 @@ func _draw_unit_bars() -> void:
 		var sel := bool(u.get("selected"))
 		var w := bar_width
 		var x := p.x - w * 0.5
-		var y := p.y
+		var y := p.y - 20.0
 		draw_rect(Rect2(x - 1.5, y - 1.5, w + 3.0, 13.0), Color(0.01, 0.03, 0.06, 0.82), true)
 		draw_rect(Rect2(x, y, w, 7.0), Color(0.10, 0.14, 0.2, 0.95), true)
 		draw_rect(Rect2(x, y, w * hp, 7.0), col, true)

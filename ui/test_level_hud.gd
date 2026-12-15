@@ -23,7 +23,7 @@ const SPELL_KEYS := ["Q", "W", "E", "R", "D"]
 const THEME_PATH := "res://ui/main_menu_theme.tres"
 const OVERLAY_SCRIPT := "res://ui/selection_overlay.gd"
 const ITEM_SLOTS_SCENE := "res://ui/item_slots.tscn"
-const HAWK_SCENE := "res://units/hawkRider/hawk_rider.tscn"
+const HAWK_SCENE := "res://units/hawkRider/hawk_rider_unit.tscn"
 const SLOT_SCRIPT := preload("res://ui/ability_slot.gd")
 const GLYPH_SCRIPT := preload("res://ui/hud_glyph.gd")
 const TOOLTIP_SCRIPT := preload("res://ui/ability_tooltip.gd")
@@ -87,9 +87,9 @@ var _spawn_buttons: Array[Button] = []
 var _ally_faction: Resource = null
 var _ally_roster_size: int = -1
 
-var _portrait_vp: SubViewport
+var _portraits: Dictionary[String, Texture2D] = {}
+var _hero_portrait: TextureRect
 var _portrait_rects: Array[TextureRect] = []
-var _portrait_labels: Array[Label] = []
 
 var _title: Label
 var _subtitle: Label
@@ -128,7 +128,6 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_apply_layout_deferred)
 	_apply_layout_deferred()
 	set_selection([])
-	_start_portrait()
 	var gs := _state_node()
 	if gs != null:
 		gs.faction_changed.connect(_on_faction_changed)
@@ -439,8 +438,8 @@ func _make_spawn_button(team: int, index: int, col: Color, unit_name: String) ->
 	tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(tr)
 	_portrait_rects.append(tr)
-	if _portrait_vp != null:
-		tr.texture = _portrait_vp.get_texture()
+	if team == 1:
+		tr.texture = _portrait_for(HAWK_SCENE)
 
 	var name_l := _label(unit_name, 11, TEXT)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -448,7 +447,6 @@ func _make_spawn_button(team: int, index: int, col: Color, unit_name: String) ->
 	var team_l := _label("+ Enemy" if team == 1 else "+ Friendly", 11, col)
 	team_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(team_l)
-	_portrait_labels.append(team_l)
 
 	_spawn_buttons.append(btn)
 	return btn
@@ -492,6 +490,8 @@ func _rebuild_ally_spawn_buttons() -> void:
 			n = "Allied unit"
 		var btn := _make_spawn_button(0, i, FRIENDLY, n)
 		btn.name = "AllySpawn%d" % i
+		if entry != null and entry.unit_scene != null:
+			_spawn_portrait(btn).texture = _portrait_for(entry.unit_scene.resource_path)
 		_ally_spawn_list.add_child(btn)
 		_ally_spawn_buttons.append(btn)
 		_ally_spawn_rects.append(_spawn_portrait(btn))
@@ -563,7 +563,7 @@ func _build_hero() -> void:
 	tr.custom_minimum_size = Vector2(104, 104)
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(tr)
-	_portrait_rects.append(tr)
+	_hero_portrait = tr
 	row.add_child(frame)
 
 	# Stats (damage / armor / effective move speed)
@@ -769,12 +769,12 @@ func _apply_layout() -> void:
 	var bar_h: float = [12.0, 14.0, 16.0][_tier]
 	var spawn_portrait := 60 if _tier < 2 else 76
 	if _ally_roster_size > 0:
-		spawn_portrait = clampi(floori((vs.y - 180.0) / _ally_roster_size) - 32, 18, spawn_portrait)
+		spawn_portrait = clampi(floori((vs.y - 180.0) / _ally_roster_size) - 40, 18, spawn_portrait)
 	for tr in _portrait_rects:
 		tr.custom_minimum_size = Vector2(spawn_portrait, spawn_portrait)
-	(_bottom.find_child("PortraitFrame", true, false).get_child(0) as Control).custom_minimum_size = Vector2(portrait, portrait)
+	_hero_portrait.custom_minimum_size = Vector2(portrait, portrait)
 	for b in _spawn_buttons:
-		(b as Control).custom_minimum_size = Vector2(104, spawn_portrait + 28)
+		(b as Control).custom_minimum_size = Vector2(104, spawn_portrait + 36)
 	for b in [_bolt_btn, _melter_btn] + _empty_slots:
 		(b as Control).custom_minimum_size = Vector2(slot, slot)
 	if _global_btn is Control:
@@ -910,52 +910,53 @@ func _stats_popup_text() -> String:
 
 # ---------------------------------------------------------------- portrait
 
-func _start_portrait() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	if not ResourceLoader.exists(HAWK_SCENE):
-		return
-	var scene := load(HAWK_SCENE) as PackedScene
-	if scene == null:
-		return
-	_portrait_vp = SubViewport.new()
-	_portrait_vp.size = Vector2i(192, 192)
-	_portrait_vp.own_world_3d = true
-	_portrait_vp.transparent_bg = true
-	_portrait_vp.msaa_3d = Viewport.MSAA_4X
-	_portrait_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(_portrait_vp)
-
-	var model := scene.instantiate()
-	_portrait_vp.add_child(model)
+func _portrait_for(path: String) -> Texture2D:
+	if path.is_empty() or DisplayServer.get_name() == "headless":
+		return null
+	if _portraits.has(path):
+		return _portraits[path]
+	var unit := (load(path) as PackedScene).instantiate()
+	var model := unit.get_node_or_null("Visual") as Node3D
+	if model == null:
+		unit.free()
+		return null
+	# Only the art enters the scene tree. A portrait must never spawn minions.
+	unit.remove_child(model)
+	unit.free()
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(192, 192)
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.msaa_3d = Viewport.MSAA_4X
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(viewport)
+	viewport.add_child(model)
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.75, 0.83, 1.0)
-	env.ambient_light_energy = 1.1
+	env.ambient_light_energy = 0.68
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = env
-	_portrait_vp.add_child(we)
+	viewport.add_child(we)
 
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-35, -150, 0)
 	key.light_color = Color(1, 0.9, 0.78)
-	key.light_energy = 1.8
-	_portrait_vp.add_child(key)
+	key.light_energy = 0.96
+	viewport.add_child(key)
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-20, 140, 0)
 	fill.light_color = Color(0.55, 0.7, 1.0)
-	fill.light_energy = 0.65
-	_portrait_vp.add_child(fill)
+	fill.light_energy = 0.38
+	viewport.add_child(fill)
 
 	var cam := Camera3D.new()
 	cam.fov = 40.0
 	cam.current = true
-	_portrait_vp.add_child(cam)
-	cam.look_at_from_position(Vector3(-2.5, 1.85, -4.3), Vector3(0, 0.85, 0))
-
+	viewport.add_child(cam)
 	var player: AnimationPlayer = null
 	var found := model.find_children("*", "AnimationPlayer", true, false)
 	if not found.is_empty():
@@ -965,23 +966,19 @@ func _start_portrait() -> void:
 			player.seek(0.9, true)
 			player.pause()
 
-	var tex := _portrait_vp.get_texture()
-	for tr in _portrait_rects:
-		tr.texture = tex
-
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not is_inside_tree():
-		return
-	_portrait_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if not is_inside_tree():
-		return
-	# Static portrait: stop animation/processing of the model.
-	if player != null:
-		player.process_mode = Node.PROCESS_MODE_DISABLED
+	var bounds := AABB()
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh == null or not part.is_visible_in_tree():
+			continue
+		var box := part.global_transform * part.get_aabb()
+		bounds = bounds.merge(box) if bounds.has_surface() else box
+	var centre := bounds.get_center()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = maxf(bounds.size.y * 1.08, maxf(bounds.size.x, bounds.size.z) * 0.84)
+	cam.look_at_from_position(centre + Vector3(-4, 3, -9) * maxf(1.0, cam.size), centre)
 	model.process_mode = Node.PROCESS_MODE_DISABLED
+	_portraits[path] = viewport.get_texture()
+	return _portraits[path]
 
 
 # ---------------------------------------------------------------- runtime
@@ -1098,6 +1095,7 @@ func _refresh() -> void:
 	var alive := _display_units()
 
 	var has := not alive.is_empty()
+	_hero_portrait.texture = _portrait_for(alive.front().scene_file_path) if has else null
 	_refresh_slot(_bolt_btn, alive, "bolt")
 	_refresh_spells(alive)
 	_stop_btn.disabled = not has
