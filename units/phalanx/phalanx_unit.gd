@@ -5,11 +5,14 @@ var normal_reach: float
 var charging := false
 var goal: Vector3
 var pushed: Dictionary = {}
+@onready var spear: MeshInstance3D = $Visual.find_child("Spear", true, false)
+@onready var blade_distance := -spear.get_aabb().position.z
 
 
 func _ready() -> void:
 	super._ready()
 	normal_reach = bolt.range_units
+	_pose_spear()
 
 
 func spell_active(index: int) -> bool:
@@ -32,7 +35,7 @@ func _perform_spell(index: int, point: Vector3, _target: Node3D, _direction: Vec
 	if index == 0:
 		holding = not holding
 		bolt.range_units = normal_reach * (2.0 if holding else 1.0)
-		$Visual.find_child("Spear", true, false).rotation.x = 0.0 if holding else 0.87
+		_pose_spear()
 		return true
 	if status_time.has(&"root") or global_position.distance_to(point) < 0.1:
 		return false
@@ -44,8 +47,31 @@ func _perform_spell(index: int, point: Vector3, _target: Node3D, _direction: Vec
 	return true
 
 
+func _pose_spear() -> void:
+	var carry := Basis(Vector3.RIGHT, 0.0 if holding else 0.87)
+	spear.basis = carry
+	if state != State.BOLT or not is_instance_valid(attack_target):
+		return
+	var target := attack_target.global_position + Vector3.UP * 1.2
+	var offset := target - spear.global_position
+	if offset.length_squared() < 0.001:
+		return
+	# Level the point during the windup, then extend it to the hit on release.
+	var impact := maxf(0.01, bolt.release_time)
+	var recover := 1.0 - smoothstep(impact, player.current_animation_length, cast_elapsed)
+	var aim := smoothstep(0.0, impact * 0.65, cast_elapsed) * recover
+	var thrust := smoothstep(impact * 0.5, impact, cast_elapsed) * recover
+	var up := Vector3.RIGHT if absf(offset.normalized().y) > 0.99 else Vector3.UP
+	var grip: Basis = spear.get_parent().global_basis.orthonormalized()
+	var aligned := grip.inverse() * Basis.looking_at(offset, up)
+	spear.basis = carry.slerp(aligned, aim)
+	var reach := minf(offset.length(), Units.to_metres(bolt.range_units))
+	spear.scale.z = lerpf(1.0, maxf(1.0, reach / blade_distance), thrust)
+
+
 func advance_simulation(delta: float) -> void:
 	super.advance_simulation(delta)
+	_pose_spear()
 	if not charging or not is_alive():
 		return
 	if incapacitated() or status_time.has(&"root"):
