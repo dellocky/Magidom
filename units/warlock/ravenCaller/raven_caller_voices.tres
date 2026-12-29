@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RavenCallerVoices" format=3]
+
+[ext_resource type="Script" path="res://units/warlock/ravenCaller/raven_caller_voices.gd" id="script"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/school.ogg" id="school"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/fields.ogg" id="fields"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/crow.ogg" id="crow"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/wind.ogg" id="wind"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/softly.ogg" id="softly"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/clean.ogg" id="clean"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/eyes.ogg" id="eyes"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/reap.ogg" id="reap"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/closer.ogg" id="closer"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/supper.ogg" id="supper"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/bone.ogg" id="bone"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/murder.ogg" id="murder"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/sky.ogg" id="sky"]
+[ext_resource type="AudioStream" path="res://units/warlock/ravenCaller/voice/caw.ogg" id="caw"]
+
+[resource]
+script = ExtResource("script")
+spawn = Array[AudioStream]([ExtResource("school"), ExtResource("fields")])
+move = Array[AudioStream]([ExtResource("crow"), ExtResource("wind"), ExtResource("softly")])
+attack = Array[AudioStream]([ExtResource("clean"), ExtResource("eyes")])
+reap = Array[AudioStream]([ExtResource("reap"), ExtResource("closer")])
+feast = Array[AudioStream]([ExtResource("supper"), ExtResource("bone")])
+swarm = Array[AudioStream]([ExtResource("murder"), ExtResource("sky")])
+caw = ExtResource("caw")

@@ -1,18 +1,6 @@
 extends "res://scripts/rts/combat_unit.gd"
 
-@onready var tendrils := $Visual.find_children("*Tendril*", "Node3D", true, false)
-var elapsed := 0.0
-
-
-func advance_simulation(delta: float) -> void:
-	super.advance_simulation(delta)
-	elapsed += delta
-	for index in tendrils.size():
-		var sweep := 1.4 if spell_animation > 0 else 0.34
-		tendrils[index].rotation.x = sin(elapsed * 3.5 + index) * sweep
-		tendrils[index].rotation.y = cos(elapsed * 2.5 + index) * sweep
-
-
+# The skinned tendrils are animated in the movement and spell clips.
 func _perform_spell(_index: int, _point: Vector3, _target: Node3D, _direction: Vector3) -> bool:
 	var skill := spells[0]
 	for victim in nearby(global_position, skill.radius_units):

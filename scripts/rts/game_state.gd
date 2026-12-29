@@ -15,8 +15,10 @@ const FACTION_IDS := [
 ]
 const FACTION_DIR := "res://data/factions/"
 const DEFAULT_FACTION := "elementalists"
+const VOICE_SETTINGS := "user://voice.cfg"
 const MONEY_INFINITE := 999999999
 
+var command_voice_percent := 10
 var faction: Resource = null
 var factions: Array[Resource] = []
 var opponents: Array[Resource] = []
@@ -44,7 +46,18 @@ func set_upgrade(team: int, upgrade: StringName, enabled: bool) -> void:
 	upgrade_changed.emit(team, upgrade, enabled)
 
 
+func save_command_voice_percent(percent: int) -> void:
+	command_voice_percent = clampi(percent, 1, 100)
+	var config := ConfigFile.new()
+	config.set_value("voice", "command_percent", command_voice_percent)
+	if config.save(VOICE_SETTINGS) != OK:
+		push_warning("Could not save voice preferences")
+
+
 func _ready() -> void:
+	var config := ConfigFile.new()
+	if config.load(VOICE_SETTINGS) == OK:
+		command_voice_percent = clampi(int(config.get_value("voice", "command_percent", 10)), 1, 100)
 	_load_factions()
 	set_faction(&"elementalists")
 

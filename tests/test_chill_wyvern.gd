@@ -11,6 +11,7 @@ func run() -> void:
 	var level := preload("res://scenes/testLevel.tscn").instantiate()
 	root.add_child(level)
 	var rider: Node3D = level.spawn_unit(0, 2)
+	_check_head_rig(rider.get_node("Visual"))
 	var ally: Node3D = level.spawn_unit(0)
 	var foe: Node3D = level.spawn_unit(1)
 	assert(not rider.stats.airborne)
@@ -56,3 +57,26 @@ func run() -> void:
 	assert(not rider.stats.airborne and rider.mana == 0)
 	print("Chill Wyvern passed")
 	quit()
+
+
+func _check_head_rig(visual: Node3D) -> void:
+	# The muzzle projects past both wings. It should face down local -Z and
+	# remain rigidly attached to the skull throughout the wingbeat.
+	var mesh := visual.find_child("Costume", true, false) as MeshInstance3D
+	assert(mesh != null and mesh.skin != null)
+	var arrays := mesh.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var binds: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var stride := int(float(binds.size()) / points.size())
+	var tip := Vector3.ZERO
+	for i in points.size():
+		if points[i].z > -2.7:
+			continue
+		if points[i].z < tip.z:
+			tip = points[i]
+		for j in stride:
+			var slot := i * stride + j
+			if weights[slot] > 0.001:
+				assert(mesh.skin.get_bind_name(binds[slot]) == &"Skull")
+	assert(tip.z < -3.0 and absf(tip.x) < 0.25)

@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://units/warlock/ravenCaller/raven_caller_stats.tres" id="stats"]
 [ext_resource type="Script" uid="uid://c3544vx4402il" path="res://units/warlock/ravenCaller/raven_caller_unit.gd" id="unit"]
 
+[ext_resource type="Resource" path="res://units/warlock/ravenCaller/raven_caller_voices.tres" id="voices"]
+
 [sub_resource type="SphereShape3D" id="PickShape"]
 radius = 1.25
 
@@ -21,10 +23,11 @@ stats = ExtResource("stats")
 bolt = ExtResource("skill0")
 melter = null
 animations = ExtResource("animations")
+voices = ExtResource("voices")
 spells = Array[ExtResource("ability")]([ExtResource("skill1"), ExtResource("skill2"), ExtResource("skill3"), ExtResource("skill4"), ExtResource("skill5")])
 
 [node name="Visual" parent="." unique_id=871752923 instance=ExtResource("model")]
-transform = Transform3D(1.24, 0, 0, 0, 1.24, 0, 0, 0, 1.24, 0, 0, 0)
+transform = Transform3D(0, 0, 3.87, 0, 3.87, 0, -3.87, 0, 0, 0, 0, 0)
 
 [node name="PickBody" type="StaticBody3D" parent="." unique_id=431127802]
 collision_layer = 2

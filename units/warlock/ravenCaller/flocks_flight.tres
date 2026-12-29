@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Flock’s Flight"
-description = "Grow wings and take flight. With Raven’s Call active, Reap suspends its victims in the air."
+description = "Grow wings and take flight, gaining 15% movement speed for the duration. With Raven’s Call active, Reap suspends its victims in the air."
 lore = "When he spreads his arms, the sun goes out."
 animation = &"ascend"
 damage_type = &"physical"

@@ -111,7 +111,48 @@ func _on_play_pressed() -> void:
 
 
 func _on_options_pressed() -> void:
-	print("Options menu not implemented yet")
+	var settings := get_node("/root/GameState")
+	var dialog := AcceptDialog.new()
+	dialog.title = "Options"
+	dialog.ok_button_text = "Save"
+	dialog.add_cancel_button("Cancel")
+	dialog.exclusive = true
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("09182c")
+	panel.border_color = Color("45759b")
+	panel.set_border_width_all(1)
+	panel.set_content_margin_all(16)
+	dialog.add_theme_stylebox_override("panel", panel)
+	dialog.get_ok_button().theme_type_variation = &"PrimaryButton"
+	add_child(dialog)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	dialog.add_child(box)
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	var chance := HSlider.new()
+	chance.min_value = 1
+	chance.max_value = 100
+	chance.step = 1
+	chance.custom_minimum_size = Vector2(300, 28)
+	chance.value = settings.command_voice_percent
+	chance.value_changed.connect(func(value: float):
+		label.text = "Command voice chance   %d%%" % int(value))
+	label.text = "Command voice chance   %d%%" % int(chance.value)
+	box.add_child(chance)
+	var hint := Label.new()
+	hint.text = "Move, attack and attack-move orders"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.modulate = Color("aac9e6")
+	box.add_child(hint)
+	dialog.confirmed.connect(func(): settings.save_command_voice_percent(int(chance.value)))
+	dialog.visibility_changed.connect(func():
+		if not dialog.visible:
+			dialog.queue_free()
+			options_button.grab_focus())
+	dialog.popup_centered(Vector2i(420, 210))
+	chance.grab_focus()
 
 
 func _on_quit_pressed() -> void:

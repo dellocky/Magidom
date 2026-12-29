@@ -175,7 +175,9 @@ func _refresh() -> void:
 		var hand := arms[index]
 		var grip := Vector3(side * mouth.scale.x * 2.0 * reach, 4.5, lerpf(-3.0, 1.1, reach))
 		hand.rotation = Vector3(0.68, PI, -side * (0.42 + progress * 0.65))
-		hand.position = grip - hand.basis * Vector3(-side * 0.18, -1.09, -0.48)
+		# The new arm mesh uses the Colossus bind pose. Anchor its fist
+		# at the gate edge while the shoulder remains behind the portal.
+		hand.position = grip - hand.basis * Vector3(-side * 1.32, 0.83, -0.26)
 		hand.visible = progress < 0.5
 	preview.visible = progress >= 0.5
 	preview.position.z = lerpf(-3.2, 3.0, smoothstep(0.47, 1.0, progress))

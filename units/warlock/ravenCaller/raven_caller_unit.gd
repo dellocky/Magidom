@@ -2,6 +2,14 @@ extends "res://scripts/rts/combat_unit.gd"
 
 const Flock = preload("res://units/warlock/ravenCaller/raven_flock.gd")
 
+const VoiceSet = preload("res://units/warlock/ravenCaller/raven_caller_voices.gd")
+
+@export var voices: VoiceSet
+
+var _voice := AudioStreamPlayer.new()
+var _voice_rng := RandomNumberGenerator.new()
+var _last_lines := {}
+
 var feeding: Dictionary = {}
 var marks: Dictionary = {}
 var banked := 0
@@ -21,12 +29,47 @@ func _ready() -> void:
 	super._ready()
 	_set_flight(false)
 	add_to_group("death_observers")
+	add_child(_voice)
+	_speak(&"spawn")
+
+
+func get_effective_move_speed() -> float:
+	return super.get_effective_move_speed() * (1.15 if stats.airborne else 1.0)
+
+
+func command_voice(pool: StringName) -> void:
+	var settings := get_node("/root/GameState")
+	if _voice_rng.randi_range(1, 100) <= settings.command_voice_percent:
+		_speak(pool)
+
+
+func _speak(pool: StringName) -> void:
+	var listener_team: int = vision_system.player_team if is_instance_valid(vision_system) else 0
+	if team != listener_team or voices == null:
+		return
+	var clip := voices.choose(pool, _last_lines.get(pool), _voice_rng)
+	if clip == null:
+		return
+	_last_lines[pool] = clip
+	_voice.stream = clip
+	_voice.play()
+
+
+func _play_caw() -> void:
+	# The warning reaches both teams, even outside vision or if the caster dies.
+	if voices == null or voices.caw == null:
+		return
+	var cry := AudioStreamPlayer.new()
+	cry.stream = voices.caw
+	get_parent().add_child(cry)
+	cry.finished.connect(cry.queue_free)
+	cry.play()
 
 
 func _set_flight(enabled: bool) -> void:
 	stats.airborne = enabled
 	for wing in $Visual.find_children("*Wing", "Node3D", true, false):
-		wing.visible = enabled
+		wing.visible = not enabled if wing.name == &"BrokenWing" else enabled
 	$Visual.position.y = 2.8 if enabled else 0.0
 	$PickBody.position.y = $Visual.position.y
 
@@ -114,6 +157,7 @@ func _perform_spell(index: int, point: Vector3, target: Node3D, _direction: Vect
 			if _horizontal_distance(point, global_position) < 0.1:
 				return false
 			_face(point, 1.0)
+			_speak(&"reap")
 			hook_left = skill.duration
 			hook_origin = global_position
 			hook_tip = point
@@ -126,6 +170,7 @@ func _perform_spell(index: int, point: Vector3, target: Node3D, _direction: Vect
 			chain.material_override = material
 			add_child(chain)
 		1:
+			_speak(&"feast")
 			if stats.airborne:
 				for victim in nearby(point, skill.radius_units):
 					_feast(victim, skill)
@@ -137,11 +182,16 @@ func _perform_spell(index: int, point: Vector3, target: Node3D, _direction: Vect
 			flock = Flock.new()
 			get_parent().add_child(flock)
 			flock.setup(self, skill, point)
+			_speak(&"swarm")
 		3:
 			flight_left = skill.duration
 			_set_flight(true)
+			_speak(&"flight")
+			_play_caw()
 		4:
 			calling = not calling
+			if calling:
+				_speak(&"call_start")
 			call_left = 0.0
 	return true
 

@@ -235,20 +235,33 @@ func command_at(screen: Vector2) -> void:
 			return
 	var movers: Array = []
 	var accepted: int = 0
+	var speaker: Node = null
 	for unit in selected:
 		if not _can_control(unit):
 			continue
 		if target != null and unit.team != target.team:
-			if unit.issue_attack(target): accepted += 1
+			if unit.issue_attack(target):
+				accepted += 1
+				speaker = _acknowledge_order(speaker, unit, &"attack")
 		elif unit.accepts_orders():
 			movers.append(unit)
 	for index in movers.size():
 		var destination := Units.clamp_to_arena(point + formation_offset(index, movers.size()))
-		if movers[index].issue_move(destination): accepted += 1
+		if movers[index].issue_move(destination):
+			accepted += 1
+			speaker = _acknowledge_order(speaker, movers[index], &"move")
 	if not movers.is_empty():
 		FX.move_marker(level, Units.clamp_to_arena(point) + Vector3.UP * 0.09)
 	if accepted == 0:
 		hud.play_deny()
+
+
+# Roll once per accepted player order, even with several heroes selected.
+func _acknowledge_order(speaker: Node, unit: Node, pool: StringName) -> Node:
+	if speaker != null or not unit.has_method("command_voice"):
+		return speaker
+	unit.command_voice(pool)
+	return unit
 
 
 static func formation_offset(index: int, count: int) -> Vector3:
@@ -395,6 +408,7 @@ func begin_global_targeting(spell: Resource) -> void:
 
 
 func _confirm_target(screen: Vector2) -> void:
+	var speaker: Node = null
 	if _spell_index >= 0:
 		_target_spell(screen)
 		return
@@ -406,6 +420,7 @@ func _confirm_target(screen: Vector2) -> void:
 		for unit in selected:
 			if _can_control(unit) and unit.issue_attack_move(move_point):
 				movers += 1
+				speaker = _acknowledge_order(speaker, unit, &"attack")
 		if movers > 0:
 			FX.move_marker(level, Units.clamp_to_arena(move_point) + Vector3.UP * 0.09)
 			cancel_targeting()
@@ -433,7 +448,9 @@ func _confirm_target(screen: Vector2) -> void:
 	else:
 		var target := pick_unit(screen)
 		for unit in selected:
-			if _can_control(unit) and unit.issue_attack(target): count += 1
+			if _can_control(unit) and unit.issue_attack(target):
+				count += 1
+				speaker = _acknowledge_order(speaker, unit, &"attack")
 	if count > 0:
 		cancel_targeting()
 	else:
