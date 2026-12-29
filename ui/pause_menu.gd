@@ -3,6 +3,8 @@ extends CanvasLayer
 ## while the tree is paused. Offers Main Menu / Options and, when dev_options, a
 ## test-scene Dev Options block (faction select + infinite mana/money).
 
+signal global_vision_toggled(enabled: bool)
+
 const THEME_PATH := "res://ui/main_menu_theme.tres"
 
 ## Show the Dev Options block. On for the test arena, off elsewhere.
@@ -105,6 +107,12 @@ func _build() -> void:
 		_money_toggle.text = "Infinite money"
 		_money_toggle.toggled.connect(_on_money_toggled)
 		cheats.add_child(_money_toggle)
+
+		var vision := CheckButton.new()
+		vision.name = "GlobalVision"
+		vision.text = "Global vision"
+		vision.toggled.connect(global_vision_toggled.emit)
+		cheats.add_child(vision)
 
 
 func open() -> void:

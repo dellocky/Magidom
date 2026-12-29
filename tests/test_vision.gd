@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Vision = preload("res://scripts/rts/vision_system.gd")
-const UnitScene = preload("res://units/hawkRider/hawk_rider_unit.tscn")
+const UnitScene = preload("res://units/elementalist/hawkRider/hawk_rider_unit.tscn")
 const Controller = preload("res://scripts/rts/rts_controller.gd")
 var checks := 0
 var failures := 0
@@ -73,7 +73,7 @@ func run() -> void:
 	ally.position = Vector3(-30, 0.5, 0)
 	vision.refresh_mask()
 	check(vision.is_explored(Vector3.ZERO) and not vision.can_see_point(0, Vector3.ZERO), "exploration persists without current sight")
-	check(vision.world_to_uv(Vector3(-50, 0, -50)) == Vector2.ZERO and vision.world_to_uv(Vector3(50, 0, 50)) == Vector2.ONE, "shared minimap bounds map correctly")
+	check(vision.world_to_uv(Vector3(-75, 0, -75)) == Vector2.ZERO and vision.world_to_uv(Vector3(75, 0, 75)) == Vector2.ONE, "shared minimap bounds map correctly")
 	vision.fog_enabled = false
 	vision.refresh_mask()
 	vision.refresh_unit_visibility()
@@ -119,17 +119,45 @@ func run() -> void:
 	check(level.units.get_child_count() == 0, "test level starts with no spawned units")
 	var friendly: Node3D = level.spawn_unit(0)
 	var opponent: Node3D = level.spawn_unit(1)
+	await physics_frame
+	check(level.vision_system.map_bounds == Rect2(-75, -75, 150, 150), "expanded arena matches minimap")
+	var edge := Vector3(68, 0.5, 68)
+	var original_position: Vector3 = level.rig.position
+	level.rig.position = edge
+	var hit = level.controller.ground_hit(level.rig.camera.unproject_position(edge))
+	level.rig.position = original_position
+	check(hit != null and hit.distance_to(edge) < 0.01, "ground orders reach the expanded arena")
+	var click: Vector2 = level.rig.camera.unproject_position(opponent.get_selection_ring_position())
+	level.controller._start = click
+	level.controller._finish_selection(click)
+	check(level.controller.selected == [opponent], "click selects a visible enemy under fog")
+	level.controller.command_at(level.rig.camera.unproject_position(Vector3(5, 0.5, -6)))
+	check(opponent.state == opponent.State.MOVING, "enemy accepts a ground command")
+	opponent.issue_stop()
+	opponent.position = edge
+	await process_frame
+	await process_frame
+	check(level.controller.selected.is_empty() and opponent.is_fog_hidden(), "losing sight drops enemy selection")
+	var menu := level.get_node("PauseMenu")
+	var toggle := menu.find_child("GlobalVision", true, false) as CheckButton
+	menu.open()
+	toggle.button_pressed = true
+	menu.close()
+	check(opponent.visible and level.vision_system.can_see_point(0, Vector3(74, 0, 74)), "cheat reveals far edge")
+	check(not level.vision_system.can_see_unit(1, friendly), "cheat does not reveal allies to enemies")
+	check(level.vision_system._mask.get_pixel(0, 0).r == 1.0, "global mask reveals terrain")
+	if DisplayServer.get_name() != "headless":
+		check(level.vision_system.visibility_texture.get_image().get_pixel(0, 0).r == 1.0, "renderer receives the reveal mask")
 	level.controller.set_selection([friendly, opponent])
-	check(level.controller.selected == [friendly], "controller filters enemy selection")
-	level.fog_enabled = false
+	check(level.controller.selected.size() == 2, "revealed enemy accepts selection")
+	menu.open()
+	toggle.button_pressed = false
+	menu.close()
 	await process_frame
 	await process_frame
-	level.controller.set_selection([friendly, opponent])
-	check(level.controller.selected.size() == 2, "root debug toggle restores both-team selection")
-	level.fog_enabled = true
-	await process_frame
-	await process_frame
-	check(level.controller.selected == [friendly], "enabling fog prunes unauthorized selection")
+	check(level.controller.selected == [friendly] and not opponent.visible, "restoring fog drops hidden enemies")
+	check(not level.vision_system.is_explored(opponent.position), "cheat does not permanently explore terrain")
+	check(level.vision_system._mask.get_pixel(0, 0).r == 0.0, "restoring fog hides distant terrain")
 	level.free()
 	print("VISION_TESTS: ", checks - failures, "/", checks, " passed")
 	quit(1 if failures else 0)

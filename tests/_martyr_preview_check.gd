@@ -1,4 +1,4 @@
-extends "res://units/hawkRider/preview.gd"
+extends "res://units/elementalist/hawkRider/preview.gd"
 
 func _ready() -> void:
 	super._ready()

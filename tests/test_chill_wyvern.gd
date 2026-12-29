@@ -32,8 +32,8 @@ func run() -> void:
 	var before: float = ally.health
 	assert(rider.cast_spell(2, ally.position, ally))
 	assert(not ally.issue_move(Vector3.ZERO) and ally.receive_damage(foe, 10, &"physical") == 0)
-	var martyr := preload("res://units/martyr/martyr_unit.tscn").instantiate()
-	var imp := preload("res://units/impHandler/imp_unit.tscn").instantiate()
+	var martyr := preload("res://units/warlock/martyr/martyr_unit.tscn").instantiate()
+	var imp := preload("res://units/warlock/impHandler/imp_unit.tscn").instantiate()
 	for attacker in [martyr, imp]:
 		attacker.team = 1
 		attacker.position = ally.position + Vector3.RIGHT

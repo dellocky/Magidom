@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://67c7ms6iu68o"]
+
+[ext_resource type="Resource" path="res://units/elementalist/lightningRider/storm_lance.tres" id="attack"]
+[ext_resource type="PackedScene" uid="uid://dhadjfnkuligp" path="res://units/elementalist/hawkRider/hawk_rider_unit.tscn" id="base"]
+[ext_resource type="Resource" path="res://units/elementalist/lightningRider/thunderhead.tres" id="spell"]
+[ext_resource type="Resource" path="res://units/elementalist/lightningRider/lightning_rider_stats.tres" id="stats"]
+[ext_resource type="Script" uid="uid://y8ctot7iqmgt" path="res://units/elementalist/lightningRider/lightning_rider_unit.gd" id="unit"]
+
+[sub_resource type="StandardMaterial3D" id="electric"]
+shading_mode = 0
+albedo_color = Color(0.18, 0.76, 1, 1)
+
+[sub_resource type="TorusMesh" id="halo"]
+material = SubResource("electric")
+inner_radius = 0.73
+outer_radius = 0.82
+rings = 18
+ring_segments = 6
+
+[node name="LightningRiderUnit" unique_id=1719254081 instance=ExtResource("base")]
+script = ExtResource("unit")
+stats = ExtResource("stats")
+bolt = ExtResource("attack")
+melter = ExtResource("spell")
+
+[node name="StormCrown" type="MeshInstance3D" parent="Visual" parent_id_path=PackedInt32Array(1914597805) index="1" unique_id=700270075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+mesh = SubResource("halo")

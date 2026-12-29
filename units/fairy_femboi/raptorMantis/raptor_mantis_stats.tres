@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3 uid="uid://duo4cammfa4ir"]
+
+[ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Raptor Mantis"
+light = true
+move_speed = 138
+attack_damage = 39
+max_health = 405
+max_mana = 0
+vision_range = 450

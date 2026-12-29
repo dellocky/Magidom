@@ -1,12 +1,12 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://b2fao2tmr4r70"]
 
-[ext_resource type="Script" path="res://scripts/rts/faction.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="2"]
-[ext_resource type="PackedScene" path="res://units/hawkRider/hawk_rider_unit.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://units/fireBomber/fire_bomber_unit.tscn" id="fire_bomber"]
-[ext_resource type="PackedScene" path="res://units/chillWyvern/chill_wyvern_unit.tscn" id="chill_wyvern"]
-[ext_resource type="PackedScene" path="res://units/daggerDancer/dagger_dancer_unit.tscn" id="dagger_dancer"]
-[ext_resource type="PackedScene" path="res://units/lightningRider/lightning_rider_unit.tscn" id="lightning_rider"]
+[ext_resource type="Script" uid="uid://c5cu6kuiyadl2" path="res://scripts/rts/faction.gd" id="1"]
+[ext_resource type="Script" uid="uid://b1h6rnyc1jpr5" path="res://scripts/rts/faction_unit.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://dhadjfnkuligp" path="res://units/elementalist/hawkRider/hawk_rider_unit.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://uru3di0xx56a" path="res://units/elementalist/chillWyvern/chill_wyvern_unit.tscn" id="chill_wyvern"]
+[ext_resource type="PackedScene" uid="uid://cgj4w5h5tb5nl" path="res://units/elementalist/daggerDancer/dagger_dancer_unit.tscn" id="dagger_dancer"]
+[ext_resource type="PackedScene" uid="uid://c834ricwu4uvt" path="res://units/elementalist/fireBomber/fire_bomber_unit.tscn" id="fire_bomber"]
+[ext_resource type="PackedScene" uid="uid://67c7ms6iu68o" path="res://units/elementalist/lightningRider/lightning_rider_unit.tscn" id="lightning_rider"]
 
 [sub_resource type="Resource" id="1"]
 script = ExtResource("2")
@@ -37,7 +37,11 @@ display_name = "Lightning Rider"
 script = ExtResource("1")
 id = &"elementalists"
 display_name = "EleMentalists"
-color = Color(0.38, 0.82, 1, 1)
 description = "Storm riders who hurl lightning from the back of a hawk."
 units = Array[Resource]([SubResource("1"), SubResource("fire_bomber"), SubResource("chill_wyvern"), SubResource("dagger_dancer"), SubResource("lightning_rider")])
-upgrades = Dictionary[StringName, String]({&"firestorm": "Fire Bomber · Firestorm", &"whiteout": "Chill Wyvern · Whiteout", &"storm_step": "Dagger Dancer · Storm Step", &"storm_lance": "Lightning Rider · Storm Lance"})
+upgrades = Dictionary[StringName, String]({
+&"firestorm": "Fire Bomber · Firestorm",
+&"storm_lance": "Lightning Rider · Storm Lance",
+&"storm_step": "Dagger Dancer · Storm Step",
+&"whiteout": "Chill Wyvern · Whiteout"
+})

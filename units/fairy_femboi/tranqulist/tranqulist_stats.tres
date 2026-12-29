@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3 uid="uid://c4j1xnwli4qkr"]
+
+[ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Tranqulist"
+infantry = true
+light = true
+move_speed = 99
+attack_damage = 23
+max_health = 320
+max_mana = 255
+vision_range = 520

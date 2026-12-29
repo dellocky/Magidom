@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://ym7at54x630m"]
+
+[ext_resource type="Script" uid="uid://dvbl32y160l8n" path="res://units/warlock/impHandler/imp_handler_unit.gd" id="1_unit"]
+[ext_resource type="PackedScene" uid="uid://cvglibne517ky" path="res://units/warlock/impHandler/imp_handler.tscn" id="2_visual"]
+[ext_resource type="Resource" uid="uid://ctm43jfs4ntdl" path="res://units/warlock/impHandler/imp_handler_stats.tres" id="3_stats"]
+[ext_resource type="Resource" path="res://units/warlock/impHandler/imp_handler_empower.tres" id="4_melter"]
+[ext_resource type="Resource" path="res://units/warlock/impHandler/imp_handler_animations.tres" id="5_animations"]
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/warlock/impHandler/flying_lantern.tres" id="lantern"]
+[ext_resource type="Resource" path="res://units/warlock/impHandler/overseer.tres" id="overseer"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.8
+
+[node name="ImpHandlerUnit" type="Node3D" unique_id=285599511]
+script = ExtResource("1_unit")
+stats = ExtResource("3_stats")
+bolt = null
+melter = ExtResource("4_melter")
+animations = ExtResource("5_animations")
+spells = Array[ExtResource("ability")]([null, ExtResource("overseer"), ExtResource("lantern")])
+
+[node name="Visual" parent="." unique_id=109065715 instance=ExtResource("2_visual")]
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=1293623002]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=684483211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PickShape")

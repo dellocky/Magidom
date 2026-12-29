@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://c834ricwu4uvt"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/elementalist/fireBomber/fire_bomber_animations.tres" id="animations"]
+[ext_resource type="PackedScene" uid="uid://bk72dkawkv1re" path="res://units/elementalist/fireBomber/fire_bomber.glb" id="model"]
+[ext_resource type="Resource" path="res://units/elementalist/fireBomber/cinder_lance.tres" id="skill0"]
+[ext_resource type="Resource" path="res://units/elementalist/fireBomber/sunburst.tres" id="skill1"]
+[ext_resource type="Resource" path="res://units/elementalist/fireBomber/fire_bomber_stats.tres" id="stats"]
+[ext_resource type="Script" uid="uid://c2508koapg1n8" path="res://units/elementalist/fireBomber/fire_bomber_unit.gd" id="unit"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.25
+
+[node name="FireBomberUnit" type="Node3D" unique_id=267091178]
+script = ExtResource("unit")
+ranged_attack = true
+stats = ExtResource("stats")
+bolt = ExtResource("skill0")
+melter = null
+animations = ExtResource("animations")
+spells = Array[ExtResource("ability")]([ExtResource("skill1")])
+
+[node name="Visual" parent="." unique_id=208818824 instance=ExtResource("model")]
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=63999868]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=1814003952]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("PickShape")

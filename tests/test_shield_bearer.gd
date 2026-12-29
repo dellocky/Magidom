@@ -51,7 +51,7 @@ func _test_corridor() -> void:
 		level.controller._confirm_target(level.rig.camera.unproject_position(origin + Vector3.FORWARD * 5))
 		assert(level.controller.targeting.is_empty())
 	var guard: Node3D = level.spawn_unit(0)
-	var opponent := preload("res://units/daggerDancer/dagger_dancer_unit.tscn").instantiate()
+	var opponent := preload("res://units/elementalist/daggerDancer/dagger_dancer_unit.tscn").instantiate()
 	opponent.team = 1
 	level.units.add_child(opponent)
 	guard.position = Vector3(7.4, 0.5, 0)

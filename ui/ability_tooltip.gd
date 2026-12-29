@@ -5,7 +5,7 @@ extends PanelContainer
 
 const WIDTH := 264.0
 const GateSpell = preload("res://data/global_spells/gate_spell.gd")
-const OverseerAbility = preload("res://units/impHandler/overseer_ability.gd")
+const OverseerAbility = preload("res://units/warlock/impHandler/overseer_ability.gd")
 const ACCENT := Color(0.38, 0.82, 1.0)
 
 var _content: VBoxContainer

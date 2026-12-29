@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3 uid="uid://becpstxf66n0p"]
+
+[ext_resource type="Script" uid="uid://2i6is8juifuc" path="res://units/elementalist/chillWyvern/frost_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Winter Refuge"
+description = "Seal an ally in ice for four seconds. They cannot act, recover health and shrug off physical damage."
+lore = "Under the lake the first lilies sleep in perfect safety."
+animation = &"summon"
+damage_type = &"physical"
+damage = 0
+healing = 200
+range_units = 425
+mana_cost = 65
+cooldown = 18
+duration = 4
+release_time = 0.32
+target_mode = "ally"
+glyph = "baneling"
+radius_units = 0

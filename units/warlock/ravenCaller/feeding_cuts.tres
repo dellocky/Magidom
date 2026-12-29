@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://bs64m78fjy2wo"]
+
+[ext_resource type="Script" uid="uid://bjtn8ly1x02lx" path="res://units/warlock/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Feeding Cuts"
+description = "Strike with the chain sickle. Each hit leaves a Feeding stack for this Raven Caller."
+lore = "The smallest nick is an invitation."
+animation = &"attack"
+damage_type = &"physical"
+damage = 49
+range_units = 105
+cooldown = 1.15
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

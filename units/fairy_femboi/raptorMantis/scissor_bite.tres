@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://s107r6snlng3"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Scissor Bite"
+description = "Cut twice in a single sweeping strike."
+lore = "Each forelimb folds away as neatly as a leaf."
+animation = &"attack"
+damage_type = &"physical"
+damage = 39
+range_units = 58
+cooldown = 0.85
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

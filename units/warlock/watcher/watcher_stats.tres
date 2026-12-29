@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3 uid="uid://d3rb273dji14f"]
+
+[ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Watcher"
+move_speed = 81
+attack_damage = 42
+max_health = 750
+max_mana = 340
+vision_range = 550

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3 uid="uid://8tmbrkx5qmwx"]
+
+[ext_resource type="Script" uid="uid://r0n3c66jrll0" path="res://units/warlock/impHandler/overseer_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Overseer"
+description = "Whip the imps to make them run faster and reach farther at the cost of their health. Attack orders direct the pack."
+lore = "He taught them to fear the silence between cracks."
+damage = 0.0
+range_units = 0.0
+duration = 0.0
+self_cast = true
+glyph = "whack"
+radius_units = 0.0
+move_speed_bonus_fraction = 1.0

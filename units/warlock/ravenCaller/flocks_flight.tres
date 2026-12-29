@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3 uid="uid://bjcfuv8gvvmdy"]
+
+[ext_resource type="Script" uid="uid://bjtn8ly1x02lx" path="res://units/warlock/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Flock’s Flight"
+description = "Grow wings and take flight. With Raven’s Call active, Reap suspends its victims in the air."
+lore = "When he spreads his arms, the sun goes out."
+animation = &"ascend"
+damage_type = &"physical"
+damage = 0
+range_units = 0
+mana_cost = 105
+cooldown = 48
+duration = 15
+release_time = 0.32
+self_cast = true
+glyph = "baneling"
+radius_units = 0
+buff_duration = 1.35
+buff_duration_label = "Suspension"

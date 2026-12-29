@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3 uid="uid://b0o2oxybq487a"]
+
+[ext_resource type="Script" uid="uid://bjtn8ly1x02lx" path="res://units/warlock/ravenCaller/raven_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Raven’s Call"
+description = "Toggle the flock. Ravens strike every nearby enemy carrying your Feeding stacks once per second."
+lore = "The whistle is too high for living ears."
+animation = &"summon"
+damage_type = &"physical"
+damage = 18
+range_units = 0
+duration = 0
+release_time = 0.32
+self_cast = true
+glyph = "bolt"
+radius_units = 285

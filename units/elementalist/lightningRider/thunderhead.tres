@@ -1,0 +1,24 @@
+[gd_resource type="Resource" format=3 uid="uid://d3qcyqcm502yv"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Thunderhead"
+description = "Channel an expanding storm that slows enemies and strikes the area with lightning. Can damage buildings."
+lore = "The first peal rattles the windows. The last one takes the roof."
+animation = &"staff_twirl"
+damage_type = &"lightning"
+damage = 27
+range_units = 470
+mana_cost = 75
+cooldown = 19
+duration = 10
+release_time = 0.32
+channel = true
+canDamageBuildings = true
+glyph = "melter"
+radius_units = 60
+growth_per_second = 0.24
+maximum_radius_bonus = 2
+slow_fraction = 0.16

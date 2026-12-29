@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://bsxlbs5g6bweu"]
+
+[ext_resource type="Script" uid="uid://2i6is8juifuc" path="res://units/elementalist/chillWyvern/frost_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Glacier Sight"
+description = "Reveal the area and concealed enemies for eight seconds."
+lore = "The ice remembers the tread of every boot."
+animation = &"feast"
+damage_type = &"physical"
+damage = 0
+range_units = 1800
+mana_cost = 50
+cooldown = 16
+duration = 8
+release_time = 0.32
+glyph = "bolt"
+radius_units = 300

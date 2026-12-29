@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://blh7wk7k2ahka"]
+
+[ext_resource type="Script" uid="uid://i5yu6ufdgiah" path="res://units/warlock/martyr/martyr_unit.gd" id="1_unit"]
+[ext_resource type="PackedScene" uid="uid://bhe5pymaqs3bo" path="res://units/warlock/martyr/martyr.tscn" id="2_visual"]
+[ext_resource type="Resource" uid="uid://iiqv15r26jlw" path="res://units/warlock/martyr/martyr_stats.tres" id="3_stats"]
+[ext_resource type="Resource" path="res://units/warlock/martyr/whack.tres" id="4_bolt"]
+[ext_resource type="Resource" uid="uid://vx13pm4ikj6j" path="res://units/warlock/martyr/human_baneling.tres" id="5_melter"]
+[ext_resource type="Resource" path="res://units/warlock/martyr/martyr_animations.tres" id="6_animations"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.65
+
+[node name="MartyrUnit" type="Node3D" unique_id=1035362264]
+script = ExtResource("1_unit")
+stats = ExtResource("3_stats")
+bolt = ExtResource("4_bolt")
+melter = ExtResource("5_melter")
+animations = ExtResource("6_animations")
+
+[node name="Visual" parent="." unique_id=1617016624 instance=ExtResource("2_visual")]
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=2079496258]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=1762248728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PickShape")

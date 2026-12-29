@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://c6oi61nsrp3bh"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Gilded Talons"
+description = "Slash an enemy at close range."
+lore = "Gold hides the stains remarkably well."
+animation = &"attack"
+damage_type = &"physical"
+damage = 37
+range_units = 53
+cooldown = 0.96
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

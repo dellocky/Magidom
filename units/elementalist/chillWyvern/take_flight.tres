@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3 uid="uid://do3na4wgg7gnq"]
+
+[ext_resource type="Script" uid="uid://2i6is8juifuc" path="res://units/elementalist/chillWyvern/frost_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+mana_per_second = 24
+display_name = "Take Flight"
+description = "Take off or land. Flight consumes 24 mana each second. Whiteout grants speed and concealment until the first attack."
+lore = "Above the snow line her wings cast no shadow."
+animation = &"reap"
+damage_type = &"physical"
+damage = 0
+range_units = 0
+duration = 0
+release_time = 0.32
+self_cast = true
+glyph = "melter"
+radius_units = 0
+move_speed_bonus_fraction = 0.45

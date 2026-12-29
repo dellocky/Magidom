@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://ch53hh7frhveo"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Silken Road"
+description = "Weave a web that lets allies cross obstructing trees for eighteen seconds."
+lore = "A road need only be as wide as a single thread."
+animation = &"reap"
+damage_type = &"physical"
+damage = 0
+range_units = 345
+mana_cost = 40
+cooldown = 10
+duration = 18
+release_time = 0.32
+glyph = "melter"
+radius_units = 125

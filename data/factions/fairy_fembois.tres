@@ -1,11 +1,11 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://cxyf3jolgobal"]
 
-[ext_resource type="Script" path="res://scripts/rts/faction.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="entry"]
-[ext_resource type="PackedScene" path="res://units/skirmisher/skirmisher_unit.tscn" id="skirmisher"]
-[ext_resource type="PackedScene" path="res://units/tranqulist/tranqulist_unit.tscn" id="tranqulist"]
-[ext_resource type="PackedScene" path="res://units/raptorMantis/raptor_mantis_unit.tscn" id="raptor_mantis"]
-[ext_resource type="PackedScene" path="res://units/spiderQueen/spider_queen_unit.tscn" id="spider_queen"]
+[ext_resource type="Script" uid="uid://c5cu6kuiyadl2" path="res://scripts/rts/faction.gd" id="1"]
+[ext_resource type="Script" uid="uid://b1h6rnyc1jpr5" path="res://scripts/rts/faction_unit.gd" id="entry"]
+[ext_resource type="PackedScene" uid="uid://bmjdd8486ogul" path="res://units/fairy_femboi/raptorMantis/raptor_mantis_unit.tscn" id="raptor_mantis"]
+[ext_resource type="PackedScene" uid="uid://f1cmfcbmm6xb" path="res://units/fairy_femboi/skirmisher/skirmisher_unit.tscn" id="skirmisher"]
+[ext_resource type="PackedScene" uid="uid://dc4v8i40r3mkr" path="res://units/fairy_femboi/spiderQueen/spider_queen_unit.tscn" id="spider_queen"]
+[ext_resource type="PackedScene" uid="uid://ov6nfgv7goe1" path="res://units/fairy_femboi/tranqulist/tranqulist_unit.tscn" id="tranqulist"]
 
 [sub_resource type="Resource" id="skirmisher"]
 script = ExtResource("entry")
@@ -34,4 +34,9 @@ display_name = "Fairy Fembois"
 color = Color(1, 0.55, 0.82, 1)
 description = "Woodland raiders who use hidden crossings, ambushes and healing groves."
 units = Array[Resource]([SubResource("skirmisher"), SubResource("tranqulist"), SubResource("raptor_mantis"), SubResource("spider_queen")])
-upgrades = Dictionary[StringName, String]({&"briar_snare": "Skirmisher · Briar Snare", &"feylined_boots": "Skirmisher · Feylined Boots", &"sleep_dart": "Tranqulist · Sleep Dart", &"web_trap": "Spider Queen · Web Trap"})
+upgrades = Dictionary[StringName, String]({
+&"briar_snare": "Skirmisher · Briar Snare",
+&"feylined_boots": "Skirmisher · Feylined Boots",
+&"sleep_dart": "Tranqulist · Sleep Dart",
+&"web_trap": "Spider Queen · Web Trap"
+})

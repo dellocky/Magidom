@@ -1,9 +1,9 @@
-[gd_resource type="Resource" format=3]
+[gd_resource type="Resource" format=3 uid="uid://ywty2ggf3hig"]
 
-[ext_resource type="Script" path="res://scripts/rts/faction.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rts/faction_unit.gd" id="entry"]
-[ext_resource type="PackedScene" path="res://units/phalanx/phalanx_unit.tscn" id="phalanx"]
-[ext_resource type="PackedScene" path="res://units/shieldBearer/shield_bearer_unit.tscn" id="shield_bearer"]
+[ext_resource type="Script" uid="uid://c5cu6kuiyadl2" path="res://scripts/rts/faction.gd" id="1"]
+[ext_resource type="Script" uid="uid://b1h6rnyc1jpr5" path="res://scripts/rts/faction_unit.gd" id="entry"]
+[ext_resource type="PackedScene" uid="uid://c7eo1wil0lh1c" path="res://units/spiritualist/phalanx/phalanx_unit.tscn" id="phalanx"]
+[ext_resource type="PackedScene" uid="uid://bkaw6oemrtb82" path="res://units/spiritualist/shieldBearer/shield_bearer_unit.tscn" id="shield_bearer"]
 
 [sub_resource type="Resource" id="phalanx"]
 script = ExtResource("entry")
@@ -22,4 +22,6 @@ display_name = "Spiritualists"
 color = Color(0.85, 0.92, 0.6, 1)
 description = "Temple soldiers who hold narrow passages with long spears and sacred barriers."
 units = Array[Resource]([SubResource("phalanx"), SubResource("shield_bearer")])
-upgrades = Dictionary[StringName, String]({&"spear_charge": "Phalanx · Spear Charge"})
+upgrades = Dictionary[StringName, String]({
+&"spear_charge": "Phalanx · Spear Charge"
+})

@@ -5,7 +5,7 @@ func _initialize() -> void:
 	call_deferred("inspect")
 
 func inspect() -> void:
-	var model: Node3D = load("res://units/hawkRider/hawk_rider.tscn").instantiate()
+	var model: Node3D = load("res://units/elementalist/hawkRider/hawk_rider.tscn").instantiate()
 	root.add_child(model)
 	var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	player.play("finger")

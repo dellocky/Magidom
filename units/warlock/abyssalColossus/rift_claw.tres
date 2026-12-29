@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://cxopkpxdxpqnk"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Rift Claw"
+description = "Crush an enemy with a colossal plated fist."
+lore = "The marks it leaves are still visible from the moon."
+animation = &"attack"
+damage_type = &"physical"
+damage = 190
+range_units = 113
+cooldown = 1.65
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

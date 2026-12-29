@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://dam7b0aykv1xo"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Hold Rank"
+description = "Double spear reach while reducing movement and turning speed by 55%. Toggle to break formation."
+lore = "No one passes the third rank. Few reach the second."
+animation = &"reap"
+damage_type = &"physical"
+damage = 0
+range_units = 0
+duration = 0
+release_time = 0.32
+self_cast = true
+glyph = "whack"
+radius_units = 0
+slow_fraction = 0.55

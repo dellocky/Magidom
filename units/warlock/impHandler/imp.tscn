@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bon0rwcg0qr8g"]
+
+[ext_resource type="PackedScene" uid="uid://cin2m5y1i23pn" path="res://units/warlock/impHandler/imp.glb" id="1_model"]
+
+[node name="Imp" type="Node3D" unique_id=312813749]
+
+[node name="Model" parent="." unique_id=8756263 instance=ExtResource("1_model")]
+transform = Transform3D(-0.55, 0, -4.8082526e-08, 0, 0.55, 0, 4.8082526e-08, 0, -0.55, 0, 0, 0)

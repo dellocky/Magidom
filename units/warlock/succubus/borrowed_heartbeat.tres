@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://cogavae8xq2jh"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Borrowed Heartbeat"
+description = "Drain an enemy and regain health equal to the damage dealt."
+lore = "She promises to give it back when she is done with it."
+animation = &"reap"
+damage = 95
+range_units = 215
+mana_cost = 45
+cooldown = 9
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "melter"
+radius_units = 0

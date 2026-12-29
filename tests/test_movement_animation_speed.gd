@@ -1,8 +1,8 @@
 extends SceneTree
 
 const SCENES := [
-	preload("res://units/hawkRider/hawk_rider_unit.tscn"),
-	preload("res://units/martyr/martyr_unit.tscn"),
+	preload("res://units/elementalist/hawkRider/hawk_rider_unit.tscn"),
+	preload("res://units/warlock/martyr/martyr_unit.tscn"),
 ]
 var failures := 0
 

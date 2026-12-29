@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://b1k1e2x037jvv"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Hollow Ways"
+description = "Open a passage in a tree. Right-click another open tree with basic infantry to enter the nearest passage and emerge there."
+lore = "A door is simply a tree that has learned your name."
+animation = &"reap"
+damage_type = &"physical"
+damage = 0
+range_units = 420
+mana_cost = 35
+cooldown = 4
+duration = 0
+release_time = 0.32
+glyph = "melter"
+radius_units = 85

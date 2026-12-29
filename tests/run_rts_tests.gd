@@ -3,7 +3,7 @@ extends SceneTree
 const Units = preload("res://scripts/rts/game_units.gd")
 const Controller = preload("res://scripts/rts/rts_controller.gd")
 const FX = preload("res://effects/combat_fx.gd")
-const UnitScene = preload("res://units/hawkRider/hawk_rider_unit.tscn")
+const UnitScene = preload("res://units/elementalist/hawkRider/hawk_rider_unit.tscn")
 var checks: int = 0
 var failures: int = 0
 var arena: Node3D
@@ -48,7 +48,7 @@ func run() -> void:
 	root.add_child(arena)
 	check(Units.to_metres(100) == 5.0, "100 units/s is 5m/s")
 	check(Units.to_metres(50) >= 1.75, "50-unit radius covers full hawk wingspan")
-	check(Units.clamp_to_arena(Vector3(99, 4, -99)) == Vector3(47, 0.5, -47), "arena bounds")
+	check(Units.clamp_to_arena(Vector3(99, 4, -99)) == Vector3(72, 0.5, -72), "arena bounds")
 	check(InputMap.action_get_events("camera_left")[0].physical_keycode == KEY_LEFT, "camera left key")
 	check(InputMap.action_get_events("camera_up")[0].physical_keycode == KEY_UP, "camera up key")
 	check(InputMap.action_get_events("camera_right")[0].physical_keycode == KEY_RIGHT, "camera right key")
@@ -60,7 +60,7 @@ func run() -> void:
 	ally.forced_moved.connect(func(source, start, finish): displacements.append([source, start, finish]))
 	var previous := ally.global_position
 	check(ally.apply_forced_movement(enemy, Vector3(-80, 0.5, 0)), "external push moves a living unit")
-	check(displacements == [[enemy, previous, Vector3(-47, 0.5, 0)]], "forced movement reports swept, clamped segment")
+	check(displacements == [[enemy, previous, Vector3(-72, 0.5, 0)]], "forced movement reports swept, clamped segment")
 	check(not ally.apply_forced_movement(enemy, ally.global_position), "stationary push ignored")
 	ally.issue_move(previous)
 	ally.advance_simulation(0.1)
@@ -308,7 +308,7 @@ func run() -> void:
 	check(fe.visible and (fe.get_node("PickBody") as CollisionObject3D).collision_layer == layer, "pick layer restored")
 	fa.set_vision_range(500.0)
 	check(fa.stats.vision_range == 500.0 and fe.stats.vision_range == 1000.0, "vision range is unit specific")
-	check(load("res://units/hawkRider/hawk_rider_stats.tres").vision_range == 1000.0, "shared stat template unchanged")
+	check(load("res://units/elementalist/hawkRider/hawk_rider_stats.tres").vision_range == 1000.0, "shared stat template unchanged")
 	var bare := spawn(0, Vector3(30, 0.5, 30))
 	bare.bolt = null
 	bare.melter = null

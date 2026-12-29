@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3 uid="uid://c64jcuiih038s"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Spear Charge"
+description = "Rush up to 400 units, pushing every enemy in the path to the destination. Applies forced movement."
+lore = "On the third beat every spear becomes a promise."
+animation = &"feast"
+damage_type = &"physical"
+damage = 0
+range_units = 400
+cooldown = 13
+duration = 0
+release_time = 0.32
+required_upgrade = &"spear_charge"
+glyph = "baneling"
+radius_units = 32
+length_units = 660

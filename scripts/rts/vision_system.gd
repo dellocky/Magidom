@@ -9,7 +9,9 @@ const MASK_INTERVAL := 0.1
 
 var player_team: int = 0
 var fog_enabled: bool = true
-var map_bounds := Rect2(-50.0, -50.0, 100.0, 100.0)
+var control_visible_enemies := false
+var global_vision := false
+var map_bounds := Rect2(-Vector2.ONE * Units.ARENA_SIZE * 0.5, Vector2.ONE * Units.ARENA_SIZE)
 var visibility_texture: ImageTexture
 var _current: Image
 var _explored: Image
@@ -45,7 +47,13 @@ func living_units() -> Array[Node]:
 
 
 func controls(unit: Node3D) -> bool:
-	return is_instance_valid(unit) and unit.is_alive() and not unit.is_in_group("uncontrollable") and (not fog_enabled or unit.team == player_team)
+	if not is_instance_valid(unit) or not unit.is_alive() or unit.is_in_group("uncontrollable"):
+		return false
+	return not fog_enabled or unit.team == player_team or (control_visible_enemies and can_see_unit(player_team, unit))
+
+
+func _has_full_sight(team: int) -> bool:
+	return not fog_enabled or (global_vision and team == player_team)
 
 
 func _detected(team: int, point: Vector3) -> bool:
@@ -57,7 +65,7 @@ func _detected(team: int, point: Vector3) -> bool:
 
 
 func can_see_point(team: int, point: Vector3) -> bool:
-	if not fog_enabled or _detected(team, point):
+	if _has_full_sight(team) or _detected(team, point):
 		return true
 	var p := Vector2(point.x, point.z)
 	var fields := get_tree().get_nodes_in_group("sight_fields")
@@ -83,7 +91,7 @@ func _clear_sight(fields: Array[Node], team: int, origin: Vector2, point: Vector
 func can_see_unit(team: int, unit: Node3D) -> bool:
 	if not is_instance_valid(unit):
 		return false
-	if not fog_enabled or unit.team == team:
+	if _has_full_sight(team) or unit.team == team:
 		return true
 	if unit.status_time.has(&"revealed") or _detected(team, unit.global_position):
 		return true
@@ -145,7 +153,7 @@ func refresh_mask() -> void:
 			var now := _current.get_pixel(x, y).r
 			var seen := maxf(_explored.get_pixel(x, y).r, now)
 			_explored.set_pixel(x, y, Color(seen, seen, seen))
-			_mask.set_pixel(x, y, Color(now if fog_enabled else 1.0, seen, 0, 1))
+			_mask.set_pixel(x, y, Color(now if fog_enabled and not global_vision else 1.0, seen, 0, 1))
 	visibility_texture.update(_mask)
 	_was_enabled = fog_enabled
 	refreshed.emit()

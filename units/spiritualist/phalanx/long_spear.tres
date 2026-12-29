@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://hpymsjex8gv2"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Long Spear"
+description = "Thrust past the reach of ordinary melee infantry."
+lore = "The first lesson is distance. The last is patience."
+animation = &"attack"
+damage_type = &"physical"
+damage = 45
+range_units = 108
+cooldown = 1.18
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

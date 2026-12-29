@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://c7eo1wil0lh1c"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/spiritualist/phalanx/phalanx_animations.tres" id="animations"]
+[ext_resource type="PackedScene" uid="uid://cyx31spebei4a" path="res://units/spiritualist/phalanx/phalanx.glb" id="model"]
+[ext_resource type="Resource" path="res://units/spiritualist/phalanx/long_spear.tres" id="skill0"]
+[ext_resource type="Resource" path="res://units/spiritualist/phalanx/hold_rank.tres" id="skill1"]
+[ext_resource type="Resource" path="res://units/spiritualist/phalanx/spear_charge.tres" id="skill2"]
+[ext_resource type="Resource" path="res://units/spiritualist/phalanx/phalanx_stats.tres" id="stats"]
+[ext_resource type="Script" uid="uid://bkpfqr0g0grps" path="res://units/spiritualist/phalanx/phalanx_unit.gd" id="unit"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.25
+
+[node name="PhalanxUnit" type="Node3D" unique_id=1123634759]
+script = ExtResource("unit")
+stats = ExtResource("stats")
+bolt = ExtResource("skill0")
+melter = null
+animations = ExtResource("animations")
+spells = Array[ExtResource("ability")]([ExtResource("skill1"), ExtResource("skill2")])
+
+[node name="Visual" parent="." unique_id=967591650 instance=ExtResource("model")]
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=1236749484]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=222470265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("PickShape")

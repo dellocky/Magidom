@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3 uid="uid://b2uynplppifhc"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Sleep Dart"
+description = "Send an enemy to sleep for five seconds. Taking damage wakes it immediately."
+lore = "The moss looks so inviting from down here."
+animation = &"feast"
+damage_type = &"physical"
+damage = 0
+range_units = 285
+mana_cost = 45
+cooldown = 14
+duration = 5
+release_time = 0.32
+target_mode = "enemy"
+required_upgrade = &"sleep_dart"
+glyph = "bolt"
+radius_units = 0

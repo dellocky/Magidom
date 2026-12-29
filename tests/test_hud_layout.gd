@@ -102,7 +102,7 @@ func _init() -> void:
 		print(size, " hero=", hero, " items=", rects["items"], " minimap=", mini)
 
 	# ---- behaviour
-	var unit_scene = load("res://units/hawkRider/hawk_rider_unit.tscn")
+	var unit_scene = load("res://units/elementalist/hawkRider/hawk_rider_unit.tscn")
 	var caster = unit_scene.instantiate()
 	var ally = unit_scene.instantiate()
 	for unit in [caster, ally]:
@@ -159,7 +159,7 @@ func _init() -> void:
 	for row in tooltip._rows.get_children():
 		rows[row.get_child(0).text] = row.get_child(1).text
 	_check(rows.get("Tribute required") == "20" and not rows.has("Health drain"), "gate tribute rules")
-	tooltip.show_ability(load("res://units/impHandler/flying_lantern.tres"), Color.WHITE, "E")
+	tooltip.show_ability(load("res://units/warlock/impHandler/flying_lantern.tres"), Color.WHITE, "E")
 	rows.clear()
 	for row in tooltip._rows.get_children():
 		rows[row.get_child(0).text] = row.get_child(1).text

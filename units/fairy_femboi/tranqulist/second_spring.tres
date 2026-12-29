@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3 uid="uid://bwlss333c0nhr"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Second Spring"
+description = "After two seconds the circle blooms and heals all allies still inside."
+lore = "Stand still. A whole spring is about to happen beneath your feet."
+animation = &"reap"
+damage_type = &"physical"
+damage = 0
+healing = 115
+range_units = 365
+mana_cost = 50
+cooldown = 8
+duration = 0
+release_time = 2
+glyph = "melter"
+radius_units = 90

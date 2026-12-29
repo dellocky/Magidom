@@ -6,8 +6,8 @@ func _initialize() -> void:
 
 
 func run() -> void:
-	var mech := preload("res://units/abyssalColossus/abyssal_colossus_unit.tscn").instantiate()
-	var foe := preload("res://units/hawkRider/hawk_rider_unit.tscn").instantiate()
+	var mech := preload("res://units/warlock/abyssalColossus/abyssal_colossus_unit.tscn").instantiate()
+	var foe := preload("res://units/elementalist/hawkRider/hawk_rider_unit.tscn").instantiate()
 	foe.team = 1
 	var arena := Node3D.new()
 	root.add_child(arena)

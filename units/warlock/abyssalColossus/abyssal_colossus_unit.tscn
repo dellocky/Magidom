@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://cyeolaereuii6"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/warlock/abyssalColossus/abyssal_colossus_animations.tres" id="animations"]
+[ext_resource type="PackedScene" uid="uid://bs8grd23qlw4r" path="res://units/warlock/abyssalColossus/abyssal_colossus.glb" id="model"]
+[ext_resource type="Resource" path="res://units/warlock/abyssalColossus/rift_claw.tres" id="skill0"]
+[ext_resource type="Resource" path="res://units/warlock/abyssalColossus/undertow.tres" id="skill1"]
+[ext_resource type="Resource" path="res://units/warlock/abyssalColossus/abyssal_colossus_stats.tres" id="stats"]
+[ext_resource type="Script" uid="uid://u5l41v7ema71" path="res://units/warlock/abyssalColossus/abyssal_colossus_unit.gd" id="unit"]
+
+[sub_resource type="CapsuleShape3D" id="PickShape"]
+radius = 2.3
+height = 10.0
+
+[node name="AbyssalColossusUnit" type="Node3D" unique_id=634023486]
+script = ExtResource("unit")
+stats = ExtResource("stats")
+bolt = ExtResource("skill0")
+melter = null
+animations = ExtResource("animations")
+spells = Array[ExtResource("ability")]([ExtResource("skill1")])
+
+[node name="Visual" parent="." unique_id=1465328183 instance=ExtResource("model")]
+transform = Transform3D(3.15, 0, 0, 0, 3.15, 0, 0, 0, 3.15, 0, 0, 0)
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=688475614]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=724768494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+shape = SubResource("PickShape")

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Units = preload("res://scripts/rts/game_units.gd")
-const UnitScene = preload("res://units/martyr/martyr_unit.tscn")
+const UnitScene = preload("res://units/warlock/martyr/martyr_unit.tscn")
 var checks: int = 0
 var failures: int = 0
 var units: Node3D

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3 uid="uid://be0o63bqwix2f"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Tentacle Smash"
+description = "Aim a curved strike with two clicks. After a delay it deals heavy damage and slows by 90% for 0.3 seconds."
+lore = "The ground shivers before the lash falls."
+animation = &"reap"
+damage_type = &"physical"
+damage = 165
+range_units = 310
+mana_cost = 65
+cooldown = 9
+duration = 0.3
+release_time = 0.78
+target_mode = "vector"
+glyph = "whack"
+radius_units = 32
+length_units = 280
+slow_fraction = 0.9
+strike_radius_units = 72

@@ -27,6 +27,7 @@ const TEAM_LIMIT: int = 24
 
 func _ready() -> void:
 	vision_system = Vision.new()
+	vision_system.control_visible_enemies = true
 	vision_system.name = "VisionSystem"
 	vision_system.player_team = player_team
 	vision_system.fog_enabled = fog_enabled
@@ -68,6 +69,13 @@ func _ready() -> void:
 	_pause_menu = PauseMenu.new()
 	_pause_menu.name = "PauseMenu"
 	add_child(_pause_menu)
+	_pause_menu.global_vision_toggled.connect(_set_global_vision)
+	vision_system.refresh_mask()
+	vision_system.refresh_unit_visibility()
+
+
+func _set_global_vision(enabled: bool) -> void:
+	vision_system.global_vision = enabled
 	vision_system.refresh_mask()
 	vision_system.refresh_unit_visibility()
 

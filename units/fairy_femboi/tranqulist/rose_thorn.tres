@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://bqpugpxf2oart"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Rose Thorn"
+description = "Hurl a thorn at a single enemy."
+lore = "The petals are for the patient."
+animation = &"attack"
+damage_type = &"physical"
+damage = 23
+range_units = 310
+cooldown = 1.6
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

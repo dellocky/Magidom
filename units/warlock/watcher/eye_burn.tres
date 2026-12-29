@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3 uid="uid://cvgy8ljjq24xc"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Eye Burn"
+description = "Scorch a foe with a baleful gaze."
+lore = "Blink first. It never will."
+animation = &"attack"
+damage = 42
+range_units = 190
+cooldown = 1.4
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

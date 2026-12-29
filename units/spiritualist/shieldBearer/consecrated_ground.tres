@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3 uid="uid://bsk7dbsy77m7r"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Consecrated Ground"
+description = "Choose a center and direction for an oblong field. It expels both armies and blocks passage for 8 seconds."
+lore = "The faithful need no gates to mark a sacred threshold."
+animation = &"feast"
+damage_type = &"physical"
+damage = 0
+range_units = 320
+mana_cost = 70
+cooldown = 14
+duration = 8
+release_time = 0.32
+target_mode = "vector"
+glyph = "melter"
+radius_units = 42
+length_units = 255

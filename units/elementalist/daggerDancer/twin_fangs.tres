@@ -1,0 +1,19 @@
+[gd_resource type="Resource" format=3 uid="uid://704s1vdy1xu6"]
+
+[ext_resource type="Script" uid="uid://jlqr50r8awyd" path="res://units/elementalist/daggerDancer/dancer_ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Twin Fangs"
+description = "Cut twice in quick succession with paired daggers."
+lore = "The first blade draws the eye. The second draws blood."
+animation = &"attack"
+damage_type = &"physical"
+damage = 36
+range_units = 46
+cooldown = 0.8
+duration = 0
+release_time = 0.32
+target_mode = "enemy"
+glyph = "whack"
+radius_units = 0

@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cujgehp6sdb6l"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 6.0
@@ -20,47 +20,46 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.15, 0.29, 0.43, 0.95)
 
-[node name="ItemSlots" type="PanelContainer"]
-mouse_filter = 0
+[node name="ItemSlots" type="PanelContainer" unique_id=1973781546]
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Grid" type="GridContainer" parent="."]
+[node name="Grid" type="GridContainer" parent="." unique_id=1606082274]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 3
 
-[node name="Slot1" type="Panel" parent="Grid"]
+[node name="Slot1" type="Panel" parent="Grid" unique_id=1142917450]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 tooltip_text = "Empty item slot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Slot2" type="Panel" parent="Grid"]
+[node name="Slot2" type="Panel" parent="Grid" unique_id=2145785307]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 tooltip_text = "Empty item slot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Slot3" type="Panel" parent="Grid"]
+[node name="Slot3" type="Panel" parent="Grid" unique_id=1790988034]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 tooltip_text = "Empty item slot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Slot4" type="Panel" parent="Grid"]
+[node name="Slot4" type="Panel" parent="Grid" unique_id=459727735]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 tooltip_text = "Empty item slot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Slot5" type="Panel" parent="Grid"]
+[node name="Slot5" type="Panel" parent="Grid" unique_id=1948084879]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 tooltip_text = "Empty item slot"
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Slot6" type="Panel" parent="Grid"]
+[node name="Slot6" type="Panel" parent="Grid" unique_id=2059219111]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 tooltip_text = "Empty item slot"

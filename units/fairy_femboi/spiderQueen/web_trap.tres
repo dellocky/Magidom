@@ -1,0 +1,25 @@
+[gd_resource type="Resource" format=3 uid="uid://b5e2i8etophal"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Web Trap"
+description = "Select two trees to string a wire between them. The first enemy to cross is rooted."
+lore = "The wood goes quiet when she tunes her strings."
+animation = &"feast"
+damage_type = &"physical"
+damage = 0
+range_units = 365
+mana_cost = 45
+cooldown = 12
+duration = 45
+release_time = 0.32
+target_mode = "vector"
+required_upgrade = &"web_trap"
+glyph = "baneling"
+radius_units = 14
+length_units = 720
+vector_endpoint = true
+buff_duration = 3
+buff_duration_label = "Root"

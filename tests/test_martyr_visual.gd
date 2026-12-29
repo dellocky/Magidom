@@ -1,8 +1,8 @@
 extends SceneTree
 ## Run with --headless --script res://tests/test_martyr_visual.gd.
 
-const ModelScene = preload("res://units/martyr/martyr.tscn")
-const UnitScene = preload("res://units/martyr/martyr_unit.tscn")
+const ModelScene = preload("res://units/warlock/martyr/martyr.tscn")
+const UnitScene = preload("res://units/warlock/martyr/martyr_unit.tscn")
 const CLIPS := ["idle", "run", "slap", "sillyrun"]
 var checks := 0
 var failures := 0
@@ -111,7 +111,7 @@ func inspect(model: Node3D, label: String) -> void:
 					closed = closed and first.distance_to(last) < 0.001
 			check(closed, label + " loop closes without a pose jump: " + clip)
 		else:
-			var whack := load("res://units/martyr/whack.tres")
+			var whack := load("res://units/warlock/martyr/whack.tres")
 			check(absf(animation.length - whack.duration) < 0.01, label + " slap preserves attack duration")
 			player.seek(whack.release_time, true)
 			var hand := skeleton.get_bone_global_pose(right_hand).origin

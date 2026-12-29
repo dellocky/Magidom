@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://1viuv8l1co4i"]
+
+[ext_resource type="PackedScene" uid="uid://ckcx5k7ytbn8o" path="res://units/elementalist/hawkRider/hawkRider.glb" id="1_model"]
+
+[node name="HawkRider" type="Node3D" unique_id=537926776]
+
+[node name="Model" parent="." unique_id=1094740592 instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)

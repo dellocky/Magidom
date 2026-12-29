@@ -17,7 +17,7 @@ glow_enabled = true
 render_priority = 0
 shader = ExtResource("2_grid")
 shader_parameter/fog_enabled = false
-shader_parameter/map_bounds = Vector4(-50, -50, 100, 100)
+shader_parameter/map_bounds = Vector4(-75, -75, 150, 150)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jt5rq"]
 material = SubResource("StandardMaterial3D_eoppq")
@@ -45,7 +45,7 @@ light_color = Color(0.35, 0.65, 1, 1)
 light_energy = 0.6
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1618565012]
-transform = Transform3D(100, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0)
+transform = Transform3D(150, 0, 0, 0, 1, 0, 0, 0, 150, 0, 0, 0)
 mesh = SubResource("BoxMesh_jt5rq")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D" unique_id=1808644671]

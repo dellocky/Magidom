@@ -1,0 +1,21 @@
+[gd_resource type="Resource" format=3 uid="uid://cp5yowjj6x3om"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Undertow"
+description = "Lash nearby enemies with tendrils, damaging and slowing them."
+lore = "Even on dry land the deep collects its due."
+animation = &"reap"
+damage_type = &"physical"
+damage = 115
+range_units = 0
+mana_cost = 45
+cooldown = 8
+duration = 3
+release_time = 0.32
+self_cast = true
+glyph = "baneling"
+radius_units = 190
+slow_fraction = 0.54

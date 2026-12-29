@@ -18,7 +18,7 @@ func check(condition: bool, message: String) -> void:
 
 func run() -> void:
 	# Config alternation: first action uses clip 1, second clip 2, third clip 1.
-	var cfg: UnitAnimations = load("res://units/impHandler/imp_animations.tres")
+	var cfg: UnitAnimations = load("res://units/warlock/impHandler/imp_animations.tres")
 	check(cfg.auto_attack.alternate, "imp auto attack alternates")
 	var a := cfg.auto_attack.pick()
 	var b := cfg.auto_attack.pick()
@@ -36,7 +36,7 @@ func run() -> void:
 	cfg.auto_attack.reset_sequence()
 
 	# Every unit carries a config whose clips exist in its model.
-	var scenes: Array[PackedScene] = [preload("res://units/impHandler/imp_unit.tscn")]
+	var scenes: Array[PackedScene] = [preload("res://units/warlock/impHandler/imp_unit.tscn")]
 	for faction in root.get_node("GameState").factions:
 		for entry in faction.units:
 			scenes.append(entry.unit_scene)
@@ -90,7 +90,7 @@ func run() -> void:
 		unit.free()
 
 	# The imp alternates at runtime, and a swing plays out for the clip length.
-	var imp_scene: PackedScene = load("res://units/impHandler/imp_unit.tscn")
+	var imp_scene: PackedScene = load("res://units/warlock/impHandler/imp_unit.tscn")
 	var imp = imp_scene.instantiate()
 	imp.effects_enabled = false
 	root.add_child(imp)

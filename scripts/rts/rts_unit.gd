@@ -27,9 +27,9 @@ const SELECTION_RING_RADIUS: float = 2.15
 const ATTACK_MOVE_MIN_AGGRO_UNITS: float = 150.0
 
 @export_enum("Friendly", "Enemy") var team: int = 0
-@export var stats: Stats = preload("res://units/hawkRider/hawk_rider_stats.tres")
-@export var bolt: Ability = preload("res://units/hawkRider/lightning_bolt.tres")
-@export var melter: Ability = preload("res://units/hawkRider/base_melter.tres")
+@export var stats: Stats = preload("res://units/elementalist/hawkRider/hawk_rider_stats.tres")
+@export var bolt: Ability = preload("res://units/elementalist/hawkRider/lightning_bolt.tres")
+@export var melter: Ability = preload("res://units/elementalist/hawkRider/base_melter.tres")
 ## Per-action clip selection (spells 1-5, auto-attack, move, idle). Null keeps
 ## the legacy clip names baked into each unit's ability resources.
 @export var animations: Animations

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3 uid="uid://coitgfuoxwdww"]
+
+[ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Holy Shield"
+description = "Choose a center and direction. Anyone can pass through. Ranged attacks and projectiles crossing the wall deal 25% less damage for 9 seconds."
+lore = "Let the arrow pass. Keep its anger."
+animation = &"reap"
+damage_type = &"physical"
+damage = 0
+range_units = 320
+mana_cost = 45
+cooldown = 11
+duration = 9
+release_time = 0.32
+target_mode = "vector"
+glyph = "bolt"
+radius_units = 3
+length_units = 255
+damage_reduction = 0.25

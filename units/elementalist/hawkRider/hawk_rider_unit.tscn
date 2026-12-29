@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dhadjfnkuligp"]
+
+[ext_resource type="Script" uid="uid://bfhca6td7c51g" path="res://scripts/rts/rts_unit.gd" id="1_unit"]
+[ext_resource type="PackedScene" uid="uid://1viuv8l1co4i" path="res://units/elementalist/hawkRider/hawk_rider.tscn" id="2_visual"]
+[ext_resource type="Resource" path="res://units/elementalist/hawkRider/hawk_rider_animations.tres" id="6_animations"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.65
+
+[node name="HawkRiderUnit" type="Node3D" unique_id=1812313943]
+script = ExtResource("1_unit")
+animations = ExtResource("6_animations")
+
+[node name="Visual" parent="." unique_id=1914597805 instance=ExtResource("2_visual")]
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=1722713395]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=613900812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("PickShape")

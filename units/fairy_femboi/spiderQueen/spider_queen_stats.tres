@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3 uid="uid://dwt2xijfatg68"]
+
+[ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Spider Queen"
+move_speed = 96
+attack_damage = 18
+max_health = 615
+max_mana = 265
+vision_range = 510

@@ -3,7 +3,8 @@ extends RefCounted
 
 const PER_METRE: float = 20.0
 const FLOOR_Y: float = 0.5
-const ARENA_LIMIT: float = 47.0
+const ARENA_SIZE := 150.0
+const ARENA_LIMIT := ARENA_SIZE * 0.5 - 3.0
 
 
 static func to_metres(units: float) -> float:
