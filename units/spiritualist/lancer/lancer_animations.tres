@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="UnitAnimations" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_animations.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rts/unit_animation_choice.gd" id="2"]
+[ext_resource type="PackedScene" path="res://units/spiritualist/lancer/lancer.glb" id="3"]
+
+[sub_resource type="Resource" id="auto_attack"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+animation = &"attack"
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+animation = &"idle"
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+animation = &"move"
+
+[sub_resource type="Resource" id="spell1"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+animation = &"charge"
+
+[sub_resource type="Resource" id="spell2"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+
+[sub_resource type="Resource" id="spell3"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+
+[sub_resource type="Resource" id="spell4"]
+script = ExtResource("2")
+clip_names = PackedStringArray("idle", "move", "attack", "charge", "death")
+
+[resource]
+script = ExtResource("1")
+animation_source = ExtResource("3")
+spell1 = SubResource("spell1")
+spell2 = SubResource("spell2")
+spell3 = SubResource("spell3")
+spell4 = SubResource("spell4")
+auto_attack = SubResource("auto_attack")
+move = SubResource("move")
+idle = SubResource("idle")

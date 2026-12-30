@@ -15,10 +15,10 @@ func place(caster: Node3D, skill: Resource, point: Vector3, direction: Vector3, 
 	reduction = skill.damage_reduction
 	extent = Vector2(Units.to_metres(skill.length_units) * 0.5, Units.to_metres(skill.radius_units))
 	var surface := MeshInstance3D.new()
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.79, 0.32, 0.42) if solid else Color(0.35, 0.86, 1.0, 0.44)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://effects/shaders/energy_field.gdshader")
+	material.set_shader_parameter("tint", Color("ffca51") if solid else Color("59dbff"))
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	surface.material_override = material
 	add_child(surface)
 	if solid:

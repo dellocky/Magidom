@@ -1,0 +1,22 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Breakthrough"
+description = "Lower the lance and charge to the target point. Unstoppable while charging. Damage each ground enemy in the path once and knock them aside."
+lore = "The first rider parts the ranks. The second carries the banner through."
+animation = &"charge"
+damage_type = &"physical"
+damage = 140
+range_units = 520
+mana_cost = 25
+cooldown = 14
+duration = 0
+release_time = 0
+target_mode = "ground"
+glyph = "move"
+radius_units = 42
+length_units = 68
+move_speed_bonus_fraction = 0.0

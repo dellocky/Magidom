@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b1h6rnyc1jpr5" path="res://scripts/rts/faction_unit.gd" id="entry"]
 [ext_resource type="PackedScene" uid="uid://c7eo1wil0lh1c" path="res://units/spiritualist/phalanx/phalanx_unit.tscn" id="phalanx"]
 [ext_resource type="PackedScene" uid="uid://bkaw6oemrtb82" path="res://units/spiritualist/shieldBearer/shield_bearer_unit.tscn" id="shield_bearer"]
+[ext_resource type="PackedScene" path="res://units/spiritualist/lancer/lancer_unit.tscn" id="lancer"]
 
 [sub_resource type="Resource" id="phalanx"]
 script = ExtResource("entry")
@@ -15,13 +16,18 @@ script = ExtResource("entry")
 unit_scene = ExtResource("shield_bearer")
 display_name = "Shield Bearer"
 
+[sub_resource type="Resource" id="lancer"]
+script = ExtResource("entry")
+unit_scene = ExtResource("lancer")
+display_name = "Lancer"
+
 [resource]
 script = ExtResource("1")
 id = &"spiritualists"
 display_name = "Spiritualists"
 color = Color(0.85, 0.92, 0.6, 1)
-description = "Temple soldiers who hold narrow passages with long spears and sacred barriers."
-units = Array[Resource]([SubResource("phalanx"), SubResource("shield_bearer")])
+description = "Temple soldiers hold the line with sacred barriers while mounted lancers break enemy formations."
+units = Array[Resource]([SubResource("phalanx"), SubResource("shield_bearer"), SubResource("lancer")])
 upgrades = Dictionary[StringName, String]({
 &"spear_charge": "Phalanx · Spear Charge"
 })

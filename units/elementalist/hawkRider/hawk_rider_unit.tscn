@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dhadjfnkuligp"]
 
+[ext_resource type="Script" path="res://effects/unit_energy.gd" id="energy"]
 [ext_resource type="Script" uid="uid://bfhca6td7c51g" path="res://scripts/rts/rts_unit.gd" id="1_unit"]
 [ext_resource type="PackedScene" uid="uid://1viuv8l1co4i" path="res://units/elementalist/hawkRider/hawk_rider.tscn" id="2_visual"]
 [ext_resource type="Resource" path="res://units/elementalist/hawkRider/hawk_rider_animations.tres" id="6_animations"]
@@ -20,3 +21,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=613900812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("PickShape")
+
+[node name="Energy" type="Node" parent="."]
+script = ExtResource("energy")
+profile = &"hawk_rider"
+tint = Color(0.4784, 0.8745, 1.0, 1)

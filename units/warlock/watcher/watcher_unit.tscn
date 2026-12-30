@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://du8evnrdohc7m"]
 
+[ext_resource type="Script" path="res://effects/unit_energy.gd" id="energy"]
 [ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="ability"]
 [ext_resource type="Resource" path="res://units/warlock/watcher/watcher_animations.tres" id="animations"]
 [ext_resource type="PackedScene" uid="uid://d4efkdhnchpkp" path="res://units/warlock/watcher/watcher.glb" id="model"]
@@ -31,3 +32,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=1155454771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 shape = SubResource("PickShape")
+
+[node name="Energy" type="Node" parent="."]
+script = ExtResource("energy")
+profile = &"watcher"
+tint = Color(1.0, 0.7373, 0.1725, 1)

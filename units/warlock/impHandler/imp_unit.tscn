@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bg5lvpse2ewut"]
 
+[ext_resource type="Script" path="res://effects/unit_energy.gd" id="energy"]
 [ext_resource type="Script" uid="uid://otye6mwjiwop" path="res://units/warlock/impHandler/imp_unit.gd" id="1_unit"]
 [ext_resource type="PackedScene" uid="uid://bon0rwcg0qr8g" path="res://units/warlock/impHandler/imp.tscn" id="2_visual"]
 [ext_resource type="Resource" uid="uid://cwf2t1rxaeu7i" path="res://units/warlock/impHandler/imp_stats.tres" id="3_stats"]
@@ -24,3 +25,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=1467715317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("PickShape")
+
+[node name="Energy" type="Node" parent="."]
+script = ExtResource("energy")
+profile = &"imp"
+tint = Color(1.0, 0.2118, 0.5412, 1)

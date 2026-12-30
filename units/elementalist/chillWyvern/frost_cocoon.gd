@@ -14,10 +14,10 @@ func encase(target: Node3D, skill: Resource) -> void:
 	crystal.rings = 4
 	crystal.radius = 1.8
 	crystal.height = 4.8
-	var ice := StandardMaterial3D.new()
-	ice.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ice.albedo_color = Color(0.33, 0.86, 1, 0.55)
-	ice.roughness = 0.16
+	var ice := ShaderMaterial.new()
+	ice.shader = preload("res://effects/shaders/energy_field.gdshader")
+	ice.set_shader_parameter("crystal", true)
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	crystal.material = ice
 	mesh = crystal
 	position.y = 1.5 + target.get_node("Visual").position.y

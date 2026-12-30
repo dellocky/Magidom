@@ -17,7 +17,7 @@ func start(unit: Node3D, spell: Resource) -> void:
 	finish = global_position
 	remaining = skill.duration
 	for index in 10:
-		strands.append(CombatUnit.strand(self, Color(0.36, 0.81, 1.0), 0.15))
+		strands.append(CombatUnit.energy_strand(self, Color(0.36, 0.81, 1.0), 0.15))
 	extend(finish)
 
 

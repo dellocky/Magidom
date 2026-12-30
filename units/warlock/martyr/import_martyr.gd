@@ -3,6 +3,8 @@ extends EditorScenePostImport
 
 
 func _post_import(scene: Node) -> Object:
+	for body in scene.find_children("*", "MeshInstance3D", true, false):
+		_paint(body)
 	var player := scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if player:
 		for clip in player.get_animation_list():
@@ -11,6 +13,25 @@ func _post_import(scene: Node) -> Object:
 			animation.loop_mode = Animation.LOOP_LINEAR if clip in ["idle", "run", "sillyrun"] else Animation.LOOP_NONE
 		player.autoplay = "idle"
 	return scene
+
+
+func _paint(body: MeshInstance3D) -> void:
+	# The original mesh has no UVs. Preserve its bind coordinates so the
+	# robe and ink follow the skin through every animation.
+	var arrays := body.mesh.surface_get_arrays(0)
+	var uv := PackedVector2Array()
+	var depth := PackedVector2Array()
+	for point: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+		uv.append(Vector2(point.x, point.y))
+		depth.append(Vector2(point.z, 0.0))
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TEX_UV2] = depth
+	var painted := ArrayMesh.new()
+	painted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var cloth := ShaderMaterial.new()
+	cloth.shader = preload("res://units/warlock/martyr/robes.gdshader")
+	painted.surface_set_material(0, cloth)
+	body.mesh = painted
 
 
 func _make_in_place(player: AnimationPlayer, animation: Animation) -> void:

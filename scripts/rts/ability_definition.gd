@@ -14,6 +14,7 @@ extends Resource
 @export var cooldown: float = 0.0
 @export var duration: float = 3.6
 @export var release_time: float = 1.82
+@export_range(0.0, 360.0) var cone_degrees := 0.0
 @export var channel: bool = false
 @export var canDamageBuildings: bool = false
 ## Cast on self with no ground/target pick (used by the Martyr's Human Baneling).

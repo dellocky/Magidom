@@ -4,6 +4,19 @@ extends "res://scripts/rts/rts_unit.gd"
 var spell_animation := 0.0
 
 
+static func energy_strand(parent: Node3D, color: Color, width: float) -> MeshInstance3D:
+	const Energy = preload("res://effects/unit_energy.gd")
+	var line := Energy.beam_mesh(width * 5.0, 1.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = Energy.BEAM
+	mat.set_shader_parameter("tint", color)
+	mat.set_shader_parameter("tapered", false)
+	line.material_override = mat
+	parent.add_child(line)
+	line.top_level = true
+	return line
+
+
 static func strand(parent: Node3D, color: Color, width: float) -> MeshInstance3D:
 	var line := MeshInstance3D.new()
 	var mesh := BoxMesh.new()

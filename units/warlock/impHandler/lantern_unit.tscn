@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dor4o2ns2gh6o"]
 
+[ext_resource type="Script" path="res://effects/unit_energy.gd" id="energy"]
 [ext_resource type="Script" uid="uid://sjflc2gjhbit" path="res://scripts/rts/unit_stats.gd" id="stats"]
 [ext_resource type="Script" uid="uid://c6pgw4v7tl8qr" path="res://units/warlock/impHandler/lantern_unit.gd" id="unit"]
 
@@ -35,3 +36,8 @@ collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=7275464]
 shape = SubResource("pick")
+
+[node name="Energy" type="Node" parent="."]
+script = ExtResource("energy")
+profile = &"lantern"
+tint = Color(1.0, 0.5961, 0.1255, 1)

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/unit_energy.gd" id="energy"]
+[ext_resource type="Script" path="res://scripts/rts/ability_definition.gd" id="ability"]
+[ext_resource type="Resource" path="res://units/spiritualist/lancer/lancer_animations.tres" id="animations"]
+[ext_resource type="PackedScene" path="res://units/spiritualist/lancer/lancer.glb" id="model"]
+[ext_resource type="Resource" path="res://units/spiritualist/lancer/dawn_lance.tres" id="skill0"]
+[ext_resource type="Resource" path="res://units/spiritualist/lancer/breakthrough.tres" id="skill1"]
+[ext_resource type="Resource" path="res://units/spiritualist/lancer/lancer_stats.tres" id="stats"]
+[ext_resource type="Script" path="res://units/spiritualist/lancer/lancer_unit.gd" id="unit"]
+
+[sub_resource type="SphereShape3D" id="PickShape"]
+radius = 1.55
+
+[node name="LancerUnit" type="Node3D" unique_id=1123634759]
+script = ExtResource("unit")
+stats = ExtResource("stats")
+bolt = ExtResource("skill0")
+melter = null
+animations = ExtResource("animations")
+spells = Array[ExtResource("ability")]([ExtResource("skill1")])
+
+[node name="Visual" parent="." unique_id=967591650 instance=ExtResource("model")]
+
+[node name="PickBody" type="StaticBody3D" parent="." unique_id=1236749484]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=222470265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("PickShape")
+
+[node name="Energy" type="Node" parent="."]
+script = ExtResource("energy")
+profile = &"lancer"
+tint = Color(0.098, 0.7961, 1.0, 1)

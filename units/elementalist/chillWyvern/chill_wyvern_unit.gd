@@ -61,8 +61,9 @@ func _hit(target: Node3D) -> float:
 	if dealt > 0 and not target.stats.airborne:
 		target.apply_status(&"slow", attack.duration, attack.slow_fraction)
 	if effects_enabled and fx_point_visible(target.global_position):
-		var frost := strand(get_parent(), Color(0.57, 0.94, 1.0), 0.17)
-		stretch(frost, $Visual.global_position + Vector3.UP * 1.9, target.global_position + Vector3.UP)
+		var frost := energy_strand(get_parent(), Color(0.57, 0.94, 1.0), 0.17)
+		var source: Vector3 = $Energy.muzzle.global_position if $Energy.muzzle else global_position + Vector3.UP
+		stretch(frost, source, target.global_position + Vector3.UP)
 		var flash := frost.create_tween()
 		flash.tween_property(frost, "transparency", 1.0, 0.22)
 		flash.tween_callback(frost.queue_free)

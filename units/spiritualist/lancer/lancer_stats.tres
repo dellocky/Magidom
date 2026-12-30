@@ -1,0 +1,12 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scripts/rts/unit_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Lancer"
+move_speed = 165
+attack_damage = 55
+max_health = 760
+max_mana = 100
+vision_range = 475

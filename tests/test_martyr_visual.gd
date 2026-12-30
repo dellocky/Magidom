@@ -54,6 +54,9 @@ func inspect(model: Node3D, label: String) -> void:
 		var mesh := node as MeshInstance3D
 		check(mesh.visible and mesh.mesh != null and mesh.mesh.get_surface_count() > 0,
 			label + " mesh is visible and nonempty")
+		check(mesh.get_active_material(0) is ShaderMaterial and
+			mesh.get_active_material(0).shader == preload("res://units/warlock/martyr/robes.gdshader"),
+			label + " uses painted robes even with effects disabled")
 	check(player.autoplay == "idle", label + " autoplays idle")
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var rest := skeleton.get_bone_rest(hips).origin

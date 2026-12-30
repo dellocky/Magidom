@@ -13,7 +13,7 @@ func _perform_spell(index: int, point: Vector3, target: Node3D, _direction: Vect
 		bloom_left = skill.release_time
 	else:
 		target.apply_status(&"sleep", skill.duration)
-		var dart := strand(self, Color("c799ff"), 0.09)
+		var dart := energy_strand(self, Color("c799ff"), 0.09)
 		stretch(dart, global_position + Vector3.UP * 1.8, target.global_position + Vector3.UP * 1.2)
 		var flash := dart.create_tween()
 		flash.tween_interval(0.14)

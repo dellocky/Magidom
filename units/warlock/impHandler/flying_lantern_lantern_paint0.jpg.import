@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drbc06iab7sit"
-path="res://.godot/imported/flying_lantern_lantern_paint0.jpg-ea33e63fb5e7dd2ae77a16af1e9d12d5.ctex"
+path.s3tc="res://.godot/imported/flying_lantern_lantern_paint0.jpg-ea33e63fb5e7dd2ae77a16af1e9d12d5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ebe785041b131d7088de6f3c792113e6"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://units/warlock/impHandler/flying_lantern_lantern_paint0.jpg"
-dest_files=["res://.godot/imported/flying_lantern_lantern_paint0.jpg-ea33e63fb5e7dd2ae77a16af1e9d12d5.ctex"]
+dest_files=["res://.godot/imported/flying_lantern_lantern_paint0.jpg-ea33e63fb5e7dd2ae77a16af1e9d12d5.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

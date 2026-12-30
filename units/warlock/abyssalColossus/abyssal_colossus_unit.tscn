@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cyeolaereuii6"]
 
+[ext_resource type="Script" path="res://effects/unit_energy.gd" id="energy"]
 [ext_resource type="Script" uid="uid://det6ws18r3wr8" path="res://scripts/rts/ability_definition.gd" id="ability"]
 [ext_resource type="Resource" path="res://units/warlock/abyssalColossus/abyssal_colossus_animations.tres" id="animations"]
 [ext_resource type="PackedScene" uid="uid://bs8grd23qlw4r" path="res://units/warlock/abyssalColossus/abyssal_colossus.glb" id="model"]
@@ -21,7 +22,7 @@ animations = ExtResource("animations")
 spells = Array[ExtResource("ability")]([ExtResource("skill1")])
 
 [node name="Visual" parent="." unique_id=1465328183 instance=ExtResource("model")]
-transform = Transform3D(3.15, 0, 0, 0, 3.15, 0, 0, 0, 3.15, 0, 0, 0)
+transform = Transform3D(2.65, 0, 0, 0, 2.65, 0, 0, 0, 2.65, 0, 0, 0)
 
 [node name="PickBody" type="StaticBody3D" parent="." unique_id=688475614]
 collision_layer = 2
@@ -30,3 +31,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PickBody" unique_id=724768494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 shape = SubResource("PickShape")
+
+[node name="Energy" type="Node" parent="."]
+script = ExtResource("energy")
+profile = &"abyssal_colossus"
+tint = Color(0.6902, 0.4196, 1.0, 1)

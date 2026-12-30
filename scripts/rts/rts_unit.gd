@@ -4,6 +4,7 @@ extends Node3D
 signal died(unit: Node3D)
 signal damaged(amount: float, damage_type: StringName, flags: Dictionary)
 signal bolt_released
+signal spell_cast
 signal melter_strike(point: Vector3, hits: int)
 signal vision_range_changed(units: float)
 ## A push, pull or knockback moved this unit along a world-space segment.
@@ -129,6 +130,7 @@ func cast_spell(index: int, point: Vector3, target: Node3D = null, direction := 
 		return false
 	mana -= spell.mana_cost
 	spell_cooldowns[index] = spell.cooldown
+	spell_cast.emit()
 	return true
 
 
@@ -582,9 +584,9 @@ func advance_simulation(delta: float) -> void:
 	var animation_delta := _movement_animation_delta(delta)
 	player.advance(animation_delta)
 	if state == State.BOLT:
+		var previous := cast_elapsed
 		cast_elapsed = player.current_animation_position
-		if not _released and cast_elapsed >= bolt.release_time:
-			_release_bolt()
+		_advance_bolt(previous)
 		if is_instance_valid(_charge):
 			_charge.set_charge(clampf(cast_elapsed / bolt.release_time, 0.0, 1.0) if not _released else maxf(0.0, 1.0 - (cast_elapsed - bolt.release_time) / 0.3))
 		if cast_elapsed >= _current_cast_length(bolt.animation) - 0.0001:
@@ -602,6 +604,11 @@ func advance_simulation(delta: float) -> void:
 			_flap_phase = fmod(_flap_phase, period)
 			if effects_enabled and not _fog_hidden and is_instance_valid(_flap_sound):
 				_flap_sound.play()
+
+
+func _advance_bolt(_previous: float) -> void:
+	if not _released and cast_elapsed >= bolt.release_time:
+		_release_bolt()
 
 
 func _release_bolt() -> void:

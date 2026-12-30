@@ -4,16 +4,17 @@
 
 [resource]
 script = ExtResource("1")
-display_name = "Rift Claw"
-description = "Crush an enemy with a colossal plated fist."
+display_name = "Rift Sweep"
+description = "Sweep the arm blade from right to left, hitting every enemy in a 120° cone once."
 lore = "The marks it leaves are still visible from the moon."
 animation = &"attack"
 damage_type = &"physical"
 damage = 190
 range_units = 113
 cooldown = 1.65
-duration = 0
+duration = 0.2
+cone_degrees = 120.0
 release_time = 0.32
 target_mode = "enemy"
 glyph = "whack"
-radius_units = 0
+radius_units = 175

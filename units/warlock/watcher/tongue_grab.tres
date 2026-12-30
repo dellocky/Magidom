@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Tongue Grab"
-description = "Channel to stun a foe for three seconds. Stop to let go early."
+description = "Channel to stun one foe. Finish the full channel to release them and stun other nearby enemies for three seconds without channeling."
 lore = "It has a taste for last words."
 animation = &"feast"
 damage_type = &"physical"
@@ -17,4 +17,4 @@ duration = 3
 release_time = 0.32
 target_mode = "enemy"
 glyph = "baneling"
-radius_units = 0
+radius_units = 100

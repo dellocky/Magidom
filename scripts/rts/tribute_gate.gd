@@ -2,6 +2,7 @@ extends Node3D
 
 const Units = preload("res://scripts/rts/game_units.gd")
 const GateShader = preload("res://effects/shaders/gate_shadows.gdshader")
+const Cues = preload("res://audio/combat_cues.gd")
 
 var team: int
 var skill: Resource
@@ -17,6 +18,7 @@ var mouth: MeshInstance3D
 var preview: Node3D
 var player: AnimationPlayer
 var arms: Array[Node3D] = []
+var _projection: ShaderMaterial
 
 
 func setup(side: int, spell: Resource, sight: Node) -> void:
@@ -143,17 +145,26 @@ func _begin_crossing() -> void:
 	remaining = skill.duration
 	var template: Node3D = skill.summon.instantiate()
 	preview = template.get_node("Visual")
+	template.get_node("Energy").apply_chassis(preview)
 	template.remove_child(preview)
 	template.free()
 	add_child(preview)
 	preview.rotation.y = PI
+	_projection = preview.find_child("Costume", true, false).material_override
+	_projection.set_shader_parameter("crossing", true)
+	_projection.set_shader_parameter("portal_z", global_position.z)
+	_projection.set_shader_parameter("aperture_center", mouth.global_position)
+	Cues.play(self, &"crossing", global_position)
 	player = preview.find_child("AnimationPlayer", true, false)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	player.play("emerge")
+	counter.position.y = 12.4
 	for side in ["RightArm", "LeftArm"]:
 		var arm: MeshInstance3D = preview.find_child(side, true, false)
 		var hand := MeshInstance3D.new()
 		hand.mesh = arm.mesh
+		hand.material_override = arm.material_override.duplicate()
+		hand.material_override.set_shader_parameter("gate_reach", true)
 		hand.scale = preview.scale
 		add_child(hand)
 		arms.append(hand)
@@ -174,23 +185,32 @@ func _refresh() -> void:
 		var side := -1 if index == 0 else 1
 		var hand := arms[index]
 		var grip := Vector3(side * mouth.scale.x * 2.0 * reach, 4.5, lerpf(-3.0, 1.1, reach))
-		hand.rotation = Vector3(0.68, PI, -side * (0.42 + progress * 0.65))
+		# Pull the projected arms through the opening before revealing the rig.
+		grip = grip.lerp(Vector3(side * 1.25, 4.8, -2.4), smoothstep(0.81, 0.89, progress))
+		hand.rotation = Vector3(0.68, PI, -side * (0.42 + progress * 0.44))
 		# The new arm mesh uses the Colossus bind pose. Anchor its fist
 		# at the gate edge while the shoulder remains behind the portal.
-		hand.position = grip - hand.basis * Vector3(-side * 1.32, 0.83, -0.26)
-		hand.visible = progress < 0.5
-	preview.visible = progress >= 0.5
-	preview.position.z = lerpf(-3.2, 3.0, smoothstep(0.47, 1.0, progress))
-	player.seek(progress * player.current_animation_length, true)
+		hand.position = grip - hand.basis * Vector3(-side * 1.22, 1.25, -0.26)
+		hand.visible = progress < 0.89
+	preview.visible = progress >= 0.76
+	# Widen the clipping ellipse as the shoulders cross. Sword tips must
+	# never appear disconnected outside the mouth during the approach.
+	var aperture: Vector2 = mouth.mesh.size * Vector2(mouth.scale.x, 1.0) * 0.5
+	_projection.set_shader_parameter("aperture", aperture * (1.0 + smoothstep(0.94, 1.0, progress)))
+	var step := clampf((progress - 0.72) / 0.28, 0.0, 1.0)
+	preview.position.z = lerpf(-7.0, 3.0, step * step)
+	player.seek(lerpf(0.46, 1.0, step) * player.current_animation_length, true)
 
 
 func _summon() -> void:
 	complete = true
+	hide()
+	Cues.play(get_parent(), &"arrival", global_position)
 	var mech: Node3D = skill.summon.instantiate()
 	mech.team = team
 	mech.vision_system = vision
 	mech.rotation.y = PI
-	mech.position = Units.clamp_to_arena(global_position + preview.position)
+	mech.position = Units.clamp_to_arena(global_position + Vector3.BACK * 3.0)
 	get_parent().add_child(mech)
 	vision.register_unit(mech)
 	for group in ["tribute_gates", "death_observers", "displacement_observers"]:

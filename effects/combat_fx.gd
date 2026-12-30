@@ -14,7 +14,7 @@ const RING: String = "res://effects/shaders/ring.gdshader"
 
 const BEAM_LIFETIME: float = 0.65
 const BEAM_RADIUS: float = 2.5  # outer sheath radius (5 m across at full size)
-const MARKER_LIFETIME: float = 0.9
+const MARKER_LIFETIME: float = 0.4
 const VORTEX_FADE: float = 0.3
 const STRIKE_LIFETIME: float = 0.25
 const STRIKE_HEIGHT: float = 14.0
@@ -141,6 +141,7 @@ static func _set_rule(fx: Node3D, rule: Callable) -> void:
 
 static func move_marker(parent: Node3D, point: Vector3) -> Node3D:
 	var fx: Node3D = _spawn(Mode.MARKER)
+	preload("res://audio/combat_cues.gd").play(parent, &"order", point, -19.0)
 	fx.position = point
 	parent.add_child(fx)
 	return fx
@@ -684,12 +685,13 @@ func _process_marker() -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam != null:
 		_arrow.global_basis = cam.global_basis
-	var fade: float = 1.0 - clampf((_t - 0.5) / 0.4, 0.0, 1.0)
+	var age := _t / MARKER_LIFETIME
+	var fade := 1.0 - smoothstep(0.55, 1.0, age)
 	var progress: Array[float] = [
-		clampf(_t / 0.25, 0.0, 1.0),
-		clampf((_t - 0.1) / 0.22, 0.0, 1.0),
-		clampf((_t - 0.30) / 0.12, 0.0, 1.0),
-		clampf((_t - 0.34) / 0.12, 0.0, 1.0),
+		smoothstep(0.0, 0.25, age),
+		smoothstep(0.1, 0.32, age),
+		smoothstep(0.3, 0.42, age),
+		smoothstep(0.34, 0.46, age),
 	]
 	for i in _stroke_mats.size():
 		_stroke_mats[i].set_shader_parameter("progress", progress[i])

@@ -21,7 +21,7 @@ func weave(side: int, point: Vector3, skill: Resource, finish := Vector3.INF) ->
 	if end.is_finite():
 		root_seconds = skill.buff_duration
 		add_to_group("web_traps")
-		var wire := Combat.strand(self, Color("e9cdff"), 0.075)
+		var wire := Combat.energy_strand(self, Color("e9cdff"), 0.075)
 		Combat.stretch(wire, point + Vector3.UP * 0.35, end + Vector3.UP * 0.35)
 		_check_wire()
 	else:
@@ -29,7 +29,7 @@ func weave(side: int, point: Vector3, skill: Resource, finish := Vector3.INF) ->
 		for index in range(1, 5):
 			FX.ring(self, Color(0.8, 0.75, 1.0, 0.55), radius * index / 4).position.y = 0.09
 		for index in 8:
-			var strand := Combat.strand(self, Color("cbbadd"), 0.035)
+			var strand := Combat.energy_strand(self, Color("cbbadd"), 0.035)
 			var center := point + Vector3.UP * 0.09
 			Combat.stretch(strand, center, center + Vector3.RIGHT.rotated(Vector3.UP, index * PI / 4) * radius)
 
